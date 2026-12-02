@@ -5,10 +5,18 @@ How to actually get through this, and what to do when it stops going in.
 ## The shape of the thing
 
 62 chapters, **7 statistics chapters**, **5 optional SCA12-track chapters** (Part D), 17
-problem sets, 13 labs. At a genuine, non-skimming pace the main sequence is roughly
-**110–155 hours of work**; the optional D-track adds about **13–15 hours** on top (see below). It is a full year-long university sequence
-compressed into a repository, and treating it as a weekend read will not produce third-year
-understanding.
+problem sets, 13 labs. The goal is **functional competency on the biology side of Bio-ML**:
+understanding the concepts, mechanisms, data quirks, and failure modes well enough to read
+papers, work fluently with bioinformatics/ML libraries, and avoid biological mistakes in models.
+
+The early foundational chapters (**Parts 0–1, Ch 00–08**) are deliberately streamlined into fast,
+plain-English conceptual reads (~20 min each), with deeper chemistry, enzyme-subunit names, and
+equations tucked into optional **Under the hood** boxes you can skip freely. Technical and
+statistical depth ramps up gradually in later parts where it directly informs real genomics and
+Bio-ML workflows.
+
+At a steady, non-skimming pace the main sequence is roughly **90–135 hours of work**; the
+optional D-track adds about **13–15 hours** on top (see below).
 
 Three honest paces:
 
@@ -150,12 +158,13 @@ on one disease rather than adding new prerequisites.
 
 ## Using the practice material
 
-### Problem sets — attempt before revealing
+### Problem sets — think before revealing
 
-Solutions are folded into `<details>` blocks. This is deliberate. **Genetics is learned by
-calculating**, and reading a worked solution produces a strong and completely false feeling
-of understanding. If you are stuck, re-read the chapter's worked example rather than opening
-the solution.
+Solutions are folded into `<details>` blocks. This is deliberate. **Checking your own mental
+model** before revealing an answer catches subtle misunderstandings that passive reading hides.
+You don't need to grind tedious hand-arithmetic that Python or a library would do for you —
+focus on setting up the reasoning, spotting the biological trap, and checking order-of-magnitude
+intuition.
 
 A problem you got wrong is worth more than three you got right. Note *why* — misread the
 cross, wrong null hypothesis, forgot the sex chromosomes are hemizygous — because the error
@@ -203,43 +212,27 @@ teaching. The tools change every three years; the ideas underneath (suffix array
 traversal, hidden states, multiple testing) don't. Learn those and the tools become
 implementation details.
 
-## What "third-year level" actually means
+## What functional competency actually means
 
 By the end you should be able to:
 
-- Read a research paper in genetics or genomics and follow both the biology and the methods
-- Work out inheritance patterns and recurrence risks from a pedigree, with Bayesian updating
-- Derive Hardy–Weinberg, explain what each assumption buys, and say what a departure implies
-- Explain what heritability is and — more importantly — what it is not
+- Read a research paper in genetics, genomics, or Bio-ML and follow both the biology and the methods
+- Reason cleanly about how DNA, chromatin, transcription, splicing, translation, and proteins behave — and where common pipeline/ML assumptions break (strand orientation, repeats, GC dropout, pausing, synonymous splice variants, NMD, AlphaFold limits)
+- Understand inheritance patterns, pedigrees, and what heritability does (and does not) mean
 - Take raw sequencing reads to called variants and say what each step can get wrong
-- Design a GWAS, and critique one: population structure, multiple testing, LD, replication
-- Interpret a clinical variant against the ACMG framework and say where judgement enters
-- Reconstruct a genetic hierarchy from mutant phenotype classes, and order two genes in a
-  pathway from a double mutant
-- Design a gene-targeting or conditional-allele experiment, and say which steps CRISPR replaced
-- Invert a hybrid-zone cline into a selection coefficient, and decide whether a small population
-  is a candidate for genetic rescue — and say what that decision risks
-- Distinguish, in any claim about genes and traits, what the evidence supports from what it doesn't
+- Interpret and critique GWAS, polygenic scores, RNA-seq, single-cell, and epigenomics data
+- Interpret a clinical variant conceptually (loss-of-function vs. gain-of-function vs. dominant-negative, splicing, population frequency) and know where evidence runs out
+- Distinguish, in any claim about genes, models, and traits, what the evidence supports from what it doesn't
 
 That last one is the point of the whole exercise.
 
-### The caveat: this is not laboratory competence
+### The caveat: this is not wet-lab bench competence
 
 **All 13 labs are computational.** They use real public data and real tools, and the skill they
 build — taking reads to variants to an interpretation, and knowing what each step can get wrong
-— is a genuine one that a lot of graduates do not have. For a reader who already programs, it is
-also the fastest available route into the subject.
+— is directly transferable to Bio-ML engineering and research.
 
-But it is not the whole of what a genetics degree certifies. A conventional programme weights
-**wet-lab practical work heavily**: pipetting, sterile technique, running and reading a gel,
-cloning, PCR that fails for reasons you have to diagnose at the bench, keeping a fly or worm or
-mouse colony alive, and the tacit knowledge of how long things take and how often they do not
-work. None of that is here, and none of it is learnable from a repository.
-
-So the honest statement of what you will have is: **the reasoning, the mathematics and the
-computation at third-year level, and none of the bench.** You will be able to design a
-complementation test on a merodiploid ([Ch 20A](part-03-genome-instability/20A-bacterial-and-phage-genetics.md) §4)
-or a conditional knockout ([Ch 25A](part-04-gene-regulation/25A-developmental-genetics.md) §7),
-follow a paper that did one, and say what its controls rule out — without having done either.
-If you need the practical half, you need a bench, and this is a good preparation for one rather
-than a substitute.
+What this course does **not** teach is hands-on bench work: pipetting, sterile technique,
+running gels, troubleshooting physical PCR reactions, or maintaining live organisms. You will
+finish able to understand experimental designs, interpret their data, and communicate smoothly
+with wet-lab biologists without having worked at a bench yourself.

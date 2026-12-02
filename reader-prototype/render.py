@@ -598,7 +598,7 @@ def parse_glossary(path: Path) -> dict[str, dict]:
 
 _SKIP_REGIONS = re.compile(
     r"(<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<h[1-6]\b.*?</h[1-6]>"
-    r"|<div class=\"mermaid\">.*?</div>|<[^>]+>)",
+    r"|<summary\b.*?</summary>|<div class=\"mermaid\">.*?</div>|<[^>]+>)",
     re.DOTALL,
 )
 

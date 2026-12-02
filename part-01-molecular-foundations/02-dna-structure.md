@@ -1,283 +1,276 @@
 # 02 — DNA structure
 
-> **Before this:** [Ch 00](../part-00-orientation/00-the-whole-story.md) · [Ch 01](../part-00-orientation/01-chemistry-and-cell-primer.md) · **Time:** ~40 min
+> **Before this:** [Ch 00](../part-00-orientation/00-the-whole-story.md) · [Ch 01](../part-00-orientation/01-chemistry-and-cell-primer.md) · **Time:** ~20 min
 
 ## What you'll be able to do
 
-- Draw a nucleotide, name the bond that replication, transcription and sequencing each act on, and derive from the reaction chemistry why every polymerase extends the 3' end and no polymerase extends the 5' end
-- Derive A–T and G–C pairing from geometry and hydrogen-bond patterns rather than recalling it
-- Say why base *stacking*, not base *pairing*, dominates duplex stability, cite the evidence, and explain why two duplexes of identical base composition and identical hydrogen-bond count melt several degrees apart
-- Predict which groove a sequence-specific DNA-binding protein reads, and why it need not open the helix
-- Classify a sequence or a torsional state by the conformation it favours — B, A, Z, cruciform, G-quadruplex — and use the ~150 bp persistence length to say when DNA behaves as a stiff rod rather than a floppy polymer
-- Use `Lk = Tw + Wr` to quantify the supercoiling a transcribing polymerase generates, and show why topoisomerases are not optional
-- Reconstruct the 1953 argument: what Chargaff's ratios, Photo 51's helical cross and missing fourth layer line, and the keto tautomers each contributed to the structure
+- Explain what makes DNA a **directed (`5'→3'`), antiparallel, negatively charged** molecule — and why strand direction matters in every sequence file and ML model
+- Explain why A pairs with T and G pairs with C, and distinguish **base pairing** (which gives specificity) from **base stacking** (which gives stability)
+- Explain why regulatory proteins read DNA sequence from the **major groove** without having to unzip the double helix
+- Describe intuitively what sets DNA melting temperature ($T_m$), and why sequence *order* (not just GC percentage) matters
+- Explain why unwinding DNA creates twisting stress (**supercoiling**) and why cells depend continuously on **topoisomerases** to relieve it
+- Recognise common non-standard DNA shapes (like **hairpins** and **G-quadruplexes**) that can stall cellular machinery or show up in genomic data
 
 ## The core idea
 
-DNA is a **directed, charged, twisted, topologically constrained polymer**. Each adjective does real work later:
+DNA is a **directed, charged, twisted, and pinned-down polymer**. Four simple physical properties drive almost everything you'll see in genomics and Bio-ML:
 
-- *Directed* — the backbone's two ends are chemically different, so a strand runs 5'→3'. Every polymerase in biology extends the 3' end only, and half the awkwardness of replication follows.
-- *Charged* — one negative charge per residue, which forces the backbone outward, makes DNA-binding proteins basic, and makes electrophoresis work.
-- *Twisted* — flat bases cannot be stacked on a sugar–phosphate scaffold without rotation, and the twist creates two grooves of unequal width. One is wide enough to read sequence from the outside.
-- *Topologically constrained* — in a cell the ends are not free, so you cannot unwind here without overwinding there. Every process that opens the helix manufactures mechanical stress that something must relieve.
+- **Directed (`5'→3'`):** The two ends of a strand are chemically different. Every DNA-copying enzyme only adds letters to the `3'` end — which shapes replication, transcription, and every sequence file format.
+- **Negatively charged:** One negative charge per letter pushes the backbone to the outside (facing water), forces packaging proteins to be positively charged, and lets lab gels sort DNA by size.
+- **Twisted with unequal grooves:** Stacking flat bases twists the ladder into a helix with one wide groove (**major**) and one narrow groove (**minor**). Proteins can read sequence directly inside the wide groove without opening the helix.
+- **Pinned down (topologically constrained):** Because chromosomes are either circular or anchored in loops, unwinding one spot overwinds the DNA right next to it — creating mechanical twist that enzymes must constantly untangle.
 
-The double helix is not a static ladder. It is a stressed, flexible, locally breathing object whose deformations are functionally load-bearing.
+The double helix is not a rigid staircase. It bends, twists, and flickers open locally, and those motions are essential to how cells read and copy it.
 
 ---
 
 ## 1. The monomer
 
-A **nucleotide** has three parts: a nitrogenous base, a five-carbon sugar, and a phosphate.
+Each DNA building block — a **nucleotide** — has three pieces: a **base** (A, C, G, or T), a five-carbon **sugar**, and a **phosphate**.
 
 ![Numbered deoxyribonucleotide monomer (1′–5′ ring carbons, 5′-phosphate, reactive 3′-OH nucleophile, and the 2′-H versus 2′-OH difference separating stable DNA from reactive RNA) alongside two-ring purines (A, G) and single-ring pyrimidines (C, T, U).](../figures/fig-02b-nucleotide-monomer.svg)
 
-The **sugar** is 2'-deoxyribose. Its carbons are numbered 1' to 5' — primed, so they never collide with the numbering of the base's ring atoms. Three positions matter:
+Two structural facts are worth keeping in mind:
 
-| Position | What is attached | Why you care |
+- **DNA vs. RNA sugar:** RNA's sugar carries one extra reactive oxygen–hydrogen group (`2'-OH`) that lets RNA break itself down easily; DNA lacks it ("**deoxy**ribose"), making DNA a durable archive.
+- **Two base sizes:** **A and G** are larger two-ring bases (**purines**); **C, T, and RNA's U** are smaller single-ring bases (**pyrimidines**).
+
+<details class="under-the-hood"><summary>Under the hood: sugar carbon numbering (1′–5′) and why DNA uses T instead of U</summary>
+
+The sugar's five carbons are numbered `1'` to `5'` (with primes so they don't collide with atom numbers inside the base):
+
+| Carbon | Attached to | Why it matters |
 |---|---|---|
-| **1'** | the base, via an N-glycosidic bond | Break this and you get an abasic site — one of the commonest lesions ([Ch 17](../part-03-genome-instability/17-dna-repair.md)) |
-| **3'** | a hydroxyl | The nucleophile. Polymerases extend here, and only here |
-| **5'** | a phosphate | The electrophile. Incoming nucleotides arrive as triphosphates |
-| **2'** | **H** in DNA, **OH** in RNA | That single oxygen is the difference between an archive and a message queue |
+| **1'** | The base | If this bond breaks, you get an "abasic site" — a very common type of DNA damage ([Ch 17](../part-03-genome-instability/17-dna-repair.md)) |
+| **2'** | **H** in DNA, **OH** in RNA | Makes RNA disposable and DNA durable |
+| **3'** | Hydroxyl (`–OH`) | The active growing end where polymerases add the next letter |
+| **5'** | Phosphate | Links to the previous nucleotide's `3'` end |
 
-The **bases** come in two sizes:
+Why does DNA use **T** instead of RNA's **U**? Chemically, cytosine (C) spontaneously decays into uracil (U) in warm water. Because DNA normally uses T (uracil plus a methyl tag), repair enzymes instantly recognise any U found in DNA as damaged C and fix it ([Ch 16](../part-03-genome-instability/16-mutation.md)).
 
-| Class | Members | Rings | Size |
-|---|---|---|---|
-| **Purines** | adenine (A), guanine (G) | two fused rings, 9 atoms | large |
-| **Pyrimidines** | cytosine (C), thymine (T), uracil (U, in RNA) | one ring, 6 atoms | small |
-
-Thymine is uracil with a methyl group at position 5. That methyl is not decorative: it sticks into the major groove as a hydrophobic marker proteins can feel, and it lets repair enzymes treat any uracil found in DNA as damage — because uracil in DNA is usually a deaminated cytosine ([Ch 16](../part-03-genome-instability/16-mutation.md)).
+</details>
 
 ## 2. The polymer: why direction is chemistry, not convention
 
-Nucleotides link through **phosphodiester bonds**: one phosphate bridges the 3'-OH of one sugar and the 5'-OH of the next.
+Nucleotides chain together by linking the `3'` position of one sugar to the `5'` phosphate of the next. That makes every DNA strand asymmetric: one end is the **`5'` end** and the other is the **`3'` end**.
 
 ![Antiparallel DNA polarity (5′→3′ versus 3′→5′) and Watson–Crick base-pair geometry: every purine–pyrimidine pair (A=T with two hydrogen bonds, G≡C with three) spans an identical ~10.8 Å C1′–C1′ width to maintain a uniform helix.](../figures/fig-02-dna-polarity-pairing.svg)
 
-```
- 5' end
-  │
-  O
-  │
-  P(=O)(O⁻)      ← phosphodiester: two ester bonds, one ionised oxygen.
-  │                One negative charge per residue, at any cellular pH.
-  O
-  │
- 5'┐
-   │  2'-deoxyribose ──1'── N ── BASE
- 3'┘
-  │
-  O
-  │
-  P(=O)(O⁻)
-  │
-  ⋮
-  │
-  OH             ← free 3'-hydroxyl: the only group a polymerase can extend
- 3' end
-```
-
-The chain is therefore **asymmetric**. One end terminates in a phosphate on C5', the other in a hydroxyl on C3'. This is why sequence is written 5'→3' by universal convention, why FASTA records have an implied direction, and why a coordinate on the minus strand needs care ([Ch 41](../part-09-genomics/41-data-formats.md)).
-
-The asymmetry has a mechanistic cause worth carrying. The 3'-OH attacks the α-phosphate of an incoming deoxynucleoside **tri**phosphate, releasing pyrophosphate — so the energy for the bond arrives *with the new nucleotide*. If chains grew 3'→5' instead, the triphosphate would sit on the growing end, and any proofreading excision would destroy the chain's own energy source. Extension is 5'→3' because error correction is only affordable in that direction.
-
-Two strands pair, and the pairing geometry forces them **antiparallel**:
+Every polymerase in biology can **only extend the `3'` end**, so new DNA and RNA always grow **`5'→3'`**. Because the two strands of a double helix must run in opposite directions (**antiparallel**) to fit together:
 
 ```
 5'-A  G  G  T  C  A  T  G-3'
-   :  ‖  ‖  :  ‖  :  :  ‖       : = A·T, two hydrogen bonds
-3'-T  C  C  A  G  T  A  C-5'     ‖ = G·C, three hydrogen bonds
+   :  ‖  ‖  :  ‖  :  :  ‖       : = A·T (2 H-bonds)
+3'-T  C  C  A  G  T  A  C-5'     ‖ = G·C (3 H-bonds)
 ```
+
+**Why you care in Bio-ML:** By universal convention, sequences in FASTA files, reference genomes, and ML datasets are written **`5'→3'`**. If a gene sits on the reverse strand, reading it requires taking the **reverse complement** — flipping both the letters (A↔T, C↔G) *and* the order ([Ch 41](../part-09-genomics/41-data-formats.md)). Many DNA neural networks explicitly build reverse-complement symmetry right into the architecture!
+
+<details class="under-the-hood"><summary>Under the hood: why evolution locked in 5′→3′ extension</summary>
+
+Each incoming nucleotide arrives carrying its own high-energy triphosphate fuel on its `5'` end. The growing strand's `3'-OH` attacks that triphosphate, locking the new letter in place. If synthesis ran `3'→5'` instead, the energy-carrying triphosphate would have to sit on the *growing strand*. Removing a mistake during proofreading would snip off that fuel and permanently dead-end the chain. Growing `5'→3'` is the only direction that lets polymerases proofread and keep going.
+
+</details>
 
 ## 3. Base pairing is a geometry problem
 
-Two constraints select the pairs, and neither is "A likes T".
+A doesn't pair with T because of magic affinity — two simple geometric constraints force it:
 
-**Constant width.** The C1'–C1' distance across a pair must stay near 10.8 Å for the backbone to run smoothly. Purine + purine is too wide; pyrimidine + pyrimidine is too narrow. So every pair must be one of each.
+1. **Uniform width:** Every rung must pair one big base (purine: A or G) with one small base (pyrimidine: T or C). Two big bases bulge the helix; two small ones pinch it.
+2. **Matching hydrogen-bond edges:** Only **A–T** (2 hydrogen bonds) and **G–C** (3 hydrogen bonds) line up hydrogen-bond donors opposite acceptors cleanly.
 
-**Complementary hydrogen-bond patterns.** Along the pairing edge each base presents donors (N–H) and acceptors (C=O, ring N). Of the four purine–pyrimidine combinations, only two produce donor opposite acceptor at every position:
+Occasionally a base momentarily shifts a hydrogen atom into a rare alternative chemical shape (**tautomer**), allowing an illegal pair like A–C or G–T to slip past during copying — one classic source of spontaneous mutations ([Ch 16](../part-03-genome-instability/16-mutation.md)).
 
-- **A·T** — two bonds: adenine N6–H to thymine O4, adenine N1 to thymine N3–H
-- **G·C** — three bonds: guanine O6 to cytosine N4–H, guanine N1–H to cytosine N3, guanine N2–H to cytosine O2
+<details class="under-the-hood"><summary>Under the hood: exact geometry and hydrogen-bond contacts</summary>
 
-A·C and G·T fail because they place donor against donor. They can pair if a base flips to a rare **tautomer** — the same molecule with one hydrogen sitting on a different atom, which converts a donor into an acceptor and so changes which base it fits. That flip is precisely how spontaneous mispairing happens and where a large share of the mutation rate comes from ([Ch 16](../part-03-genome-instability/16-mutation.md)).
+To keep the sugar–phosphate backbone smooth, the C1′–C1′ span across every base pair stays near **10.8 Å**. The specific hydrogen bonds are:
+- **A·T (2 bonds):** adenine N6–H ↔ thymine O4; adenine N1 ↔ thymine N3–H.
+- **G·C (3 bonds):** guanine O6 ↔ cytosine N4–H; guanine N1–H ↔ cytosine N3; guanine N2–H ↔ cytosine O2.
+
+</details>
 
 ## 4. What actually holds the helix together
 
-Everyone learns "G·C has three hydrogen bonds, so GC-rich DNA is more stable". The conclusion is right and the reasoning is wrong.
+Most people learn "G–C has three hydrogen bonds, so GC-rich DNA is harder to pull apart." The conclusion is true, **but the main reason is different.**
 
-Hydrogen bonds between bases are formed in water, and water is an excellent hydrogen-bond partner itself. Separating the strands does not destroy those bonds — it *replaces* them with bonds to water, at close to no net cost. What is genuinely lost on melting is **stacking**: the face-to-face van der Waals and electronic interaction between adjacent base pairs, and the burial of flat hydrophobic surface away from water.
+In water, pulling two strands apart doesn't leave bases lonely — they immediately form hydrogen bonds with surrounding water instead. What *actually* costs a lot of energy to break is **base stacking**: the tight, face-to-face packing of flat, greasy bases piled like coins inside the helix away from water.
 
-Yakovchuk and colleagues (2006) measured the two contributions separately, using duplexes with single nicks and gaps to isolate stacking. Their decomposition, at 15 mM Na⁺:
+G and C stack more tightly with their neighbours than A and T do. So remember the division of labour:
+
+> **Base pairing supplies the specificity** (telling each strand *which* partner fits). **Base stacking supplies the stability** (holding the double helix together).
+
+<details class="under-the-hood"><summary>Under the hood: measured pairing vs. stacking energies</summary>
+
+Yakovchuk et al. (2006) separated base pairing from base stacking experimentally using nicked duplexes (at 15 mM Na⁺):
 
 | Contribution | A·T | G·C |
 |---|---|---|
-| Base **pairing** (ΔG per pair) | **+0.6 kcal/mol** — destabilising | ≈ **−0.1 kcal/mol** — negligible |
-| Base **stacking** (ΔG per contact) | ≈ −1.0 kcal/mol | ≈ −1.5 kcal/mol |
+| Base **pairing** ($\Delta G$ per pair) | +0.6 kcal/mol (slightly destabilising!) | ≈ −0.1 kcal/mol (near zero) |
+| Base **stacking** ($\Delta G$ per step) | ≈ −1.0 kcal/mol | ≈ −1.5 kcal/mol |
 
-GC-rich DNA melts at a higher temperature not because of the third hydrogen bond but because **G and C stack better**.
-
-> **Base pairing supplies the specificity. Base stacking supplies the stability.** They are different jobs, and crediting the hydrogen bonds with both is the most common structural misconception in molecular biology. Pairing tells the helix *which* partner; stacking tells it *how hard* to hold on.
+</details>
 
 ## 5. The grooves, and reading sequence without opening the helix
 
-Because the two glycosidic bonds emerge from the same side of each base pair rather than diametrically opposite, the backbones are unevenly spaced around the helix. B-DNA therefore has a **major groove** (~22 Å wide, ~8.5 Å deep) and a **minor groove** (~12 Å wide, ~7.5 Å deep).
+Because the two DNA strands attach slightly off-centre to each base pair, the twisted backbones leave two differently sized channels running along the outside: a wide **major groove** and a narrow **minor groove**.
 
 ![Three-dimensional B-form DNA double helix illustrating the antiparallel sugar-phosphate backbones (slate and amber ribbons), planar nitrogenous base pairs stacked inside the hydrophobic core, and alternating wide major and narrow minor grooves.](../figures/art-02-dna-helix.png)
 
-This is not cosmetic. The edges of the bases are exposed in both grooves, and a protein can hydrogen-bond to them without melting the duplex. But only one groove carries enough information. Writing D = donor, A = acceptor, M = methyl, H = non-polar hydrogen, reading across each pair:
+Why does that matter for gene regulation? Because the chemical edges of the bases peek out into those grooves:
+
+- **The major groove** is wide enough for a protein α-helix to slide right in, and all four base-pair orientations (**A·T, T·A, G·C, C·G**) show a **unique chemical signature**. That means transcription factors can scan and read the exact DNA sequence *from the outside*, without wasting energy unzipping the helix!
+- **The minor groove** is narrower and ambiguous — it can tell A·T from G·C, but cannot tell A·T from T·A (or G·C from C·G). Proteins that bind the minor groove mostly sense local **3D DNA shape** (width and bendability) rather than reading exact letters ([Ch 22](../part-04-gene-regulation/22-eukaryotic-transcriptional-regulation.md)).
+
+<details class="under-the-hood"><summary>Under the hood: the major vs. minor groove hydrogen-bond code</summary>
+
+Writing `D` = hydrogen-bond donor, `A` = acceptor, `M` = thymine's methyl group, `H` = non-polar hydrogen:
 
 ```
-                 MAJOR GROOVE
+                 MAJOR GROOVE (~22 Å wide)
    A·T      A(N7)   D(N6H)  A(O4)   M(C5-methyl)
    T·A      M       A       D       A
    G·C      A(N7)   A(O6)   D(N4H)  H
    C·G      H       D       A       A
-            → four distinct patterns. Fully readable.
+            → 4 unique patterns: fully readable
 
-                 MINOR GROOVE
+                 MINOR GROOVE (~12 Å wide)
    A·T      A(N3)   H       A(O2)
    T·A      A       H       A          ← identical to A·T
    G·C      A(N3)   D(N2H)  A(O2)
    C·G      A       D       A          ← identical to G·C
-            → two patterns. AT vs GC only; orientation invisible.
+            → only 2 patterns: AT vs GC only
 ```
 
-The minor groove cannot tell A·T from T·A, or G·C from C·G. The major groove can tell all four apart. That single asymmetry is why almost every sequence-specific DNA-binding protein inserts an α-helix — a "recognition helix", conveniently about 12 Å across — into the major groove, and why minor-groove binders read *shape* (local width, propeller twist, AT-tract narrowing) rather than base identity. Both mechanisms recur constantly in [Ch 22](../part-04-gene-regulation/22-eukaryotic-transcriptional-regulation.md).
+</details>
 
 ## 6. B, A and Z
 
-B-DNA is the physiological form. It is not the only one.
+DNA's classic shape in living cells is **B-DNA** (right-handed, ~10.5 base pairs per turn). Two other shapes show up in real biology:
 
 ![Helical conformations of B-DNA, A-DNA (and dsRNA), and left-handed Z-DNA, paired with the four-character major-groove hydrogen-bond code (donor/acceptor/methyl pattern) that distinguishes every base pair without opening the duplex.](../figures/fig-02c-dna-forms-grooves.svg)
 
-| | **B-DNA** | **A-DNA** | **Z-DNA** |
+- **A-form (right-handed, shorter and wider):** RNA's extra `2'-OH` group prevents it from sitting in B-form, so **every double-stranded RNA and every RNA:DNA hybrid** (including inside active transcription) takes the A-form shape.
+- **Z-form (left-handed, zig-zag):** Forms briefly in certain alternating sequences (like `CGCGCG`) under twisting stress behind active polymerases, acting as a stress relief valve and immune signal.
+
+<details class="under-the-hood"><summary>Under the hood: B, A, and Z structural parameters</summary>
+
+| Property | **B-DNA** | **A-DNA / dsRNA** | **Z-DNA** |
 |---|---|---|---|
-| Handedness | right | right | **left** |
-| bp per turn | ~10.5 in solution (10.0–10.4 in fibres) | ~11 | 12 (6 dinucleotides) |
+| Handedness | Right | Right | **Left** |
+| bp per turn | ~10.5 | ~11 | 12 |
 | Rise per bp | 3.4 Å | 2.3–2.6 Å | ~3.7 Å |
 | Diameter | ~20 Å | ~26 Å | ~18 Å |
-| Sugar pucker | C2'-endo | C3'-endo | alternating |
+| Sugar pucker | C2′-endo | C3′-endo | Alternating |
 | Base tilt | ~1° | ~19° | ~9° |
-| Grooves | major wide/deep, minor narrow | major deep and narrow, minor shallow and wide | single narrow, deep groove (minor-like); major groove flattened to a convex surface |
-| Occurs when | physiological hydration | dehydrated; **any RNA duplex or RNA:DNA hybrid** | alternating purine/pyrimidine, e.g. (CG)ₙ, under negative supercoiling |
+| Where found | Standard cellular DNA | Dehydrated DNA; all dsRNA & RNA:DNA hybrids | Alternating `(CG)ₙ` under negative supercoiling (recognised by Zα domains like ADAR1, ZBP1) |
 
-Two rows are load-bearing rather than trivia. **A-form is not exotic — it is what RNA has to be:** the 2'-OH clashes with C2'-endo pucker, so every RNA duplex and RNA:DNA hybrid is A-form, which means every transcription bubble contains an A-form segment. **Z-form is a torsional relief valve:** a left-handed segment absorbs negative supercoiling, so Z-DNA forms transiently *behind* a transcribing polymerase, where it is recognised by Zα-domain proteins including ADAR1 and ZBP1 — linking it to RNA editing and innate immune signalling.
-
-Remember the 10.5 bp/turn figure. Every topology calculation uses it.
+</details>
 
 ## 7. Melting: reading stability off the sequence
 
-Heat DNA and the strands separate, sharply rather than gradually, because unstacking is **cooperative**: opening the first pair inside a helix costs stacking on both sides, while extending an existing bubble costs it on one. It is a one-dimensional nucleation-and-growth problem with the structure of an Ising model.
+Heat double-stranded DNA and the strands unzip sharply at a characteristic midpoint called the **melting temperature ($T_m$)** — the temperature where half the molecules are paired and half are single-stranded. (Labs measure melting easily with UV light, because single strands absorb noticeably more UV than stacked helices.)
 
-You detect it by absorbance. Stacked bases have coupled π systems that absorb less UV than free ones, so unstacking raises A₂₆₀ by **up to about 40%** — the **hyperchromic effect**. Note what that implies: the standard assay for duplex stability is literally a measurement of stacking.
+Three practical rules are all you need for functional competence — bioinformatics libraries and primer-design tools compute exact $T_m$ values for you:
 
-**T_m** is the temperature at which half the strands are duplexed. For long DNA an empirical relation works:
+- **Higher GC% → higher $T_m$** (tighter stacking).
+- **Longer strand & higher salt → higher $T_m$** (more contacts, and salt shields the negatively charged backbones from repelling each other).
+- **Sequence *order* matters, not just composition.** Because stability comes from stacking *adjacent* pairs, two DNA strands with the exact same count of A, C, G, and T can melt several degrees apart. Modern primer tools compute $T_m$ using **nearest-neighbour models** summed over adjacent base-pair steps.
 
-```
-T_m ≈ 81.5 + 16.6·log₁₀[Na⁺] + 0.41·(%GC) − 500/L
-```
+<details class="under-the-hood"><summary>Under the hood: melting equations and nearest-neighbour thermodynamics</summary>
 
-but it is blind to sequence order, and order matters. The model everyone actually uses — inside every primer-design tool — is **nearest-neighbour thermodynamics**, whose parameters are indexed by *dinucleotide stack*, not by base. There is no term in it for "a G·C pair". You sum ΔH° and ΔS° over the L−1 stacks plus two initiation terms, and the thermodynamics of [Ch 01 §6](../part-00-orientation/01-chemistry-and-cell-primer.md) turns that sum into a temperature. For a non-self-complementary duplex A + B ⇌ AB the standard result is
+- **Cooperative melting & UV absorbance:** Unstacking acts like a 1D Ising model (hard to start a bubble, easier to grow one), so melting is sharp. Unstacked bases absorb up to ~40% more 260 nm UV light (**hyperchromic effect**).
+- **Rough rule for long DNA:**
+  $$T_m \approx 81.5 + 16.6\log_{10}[\text{Na}^+] + 0.41(\%\text{GC}) - 500/L$$
+- **Nearest-neighbour model (SantaLucia parameters):** Sums enthalpy ($\Delta H^\circ$) and entropy ($\Delta S^\circ$) across all $L-1$ dinucleotide stacks, then computes:
+  $$T_m = \frac{\Delta H^\circ}{\Delta S^\circ + R\ln(C_T/4)}$$
+- **Order-matters test:** `5'-GCGCATATGC-3'` and `5'-GACTGACTGC-3'` have identical base counts and identical hydrogen-bond counts (26 each), yet nearest-neighbour sums give $T_m \approx 50^\circ\text{C}$ vs. $47^\circ\text{C}$ at 2 μM strand in 1 M Na⁺.
 
-```
-                ΔH°
-  T_m  =  ───────────────────
-          ΔS° + R·ln(C_T/4)
-```
-
-with C_T the total strand concentration and R the gas constant; the C_T/4 is what the equilibrium condition becomes at T_m, where half the strands are paired. Take the formula as given. This book does not ship the nearest-neighbour parameter tables — they are published, SantaLucia's unified set being the standard — and the point of this section is not arithmetic but what the model implies.
-
-Test it. **5'-GCGCATATGC-3'** and **5'-GACTGACTGC-3'** share a composition (3 G, 3 C, 2 A, 2 T), share G·C termini, and therefore share a hydrogen-bond count: 26 each. Any composition-based rule must return the same T_m for both. Summing SantaLucia's unified parameters gives ΔH° = −78.4 vs −75.4 kcal/mol and ΔS° = −213.5 vs −206.6 cal/(mol·K), so at 2 μM strand in 1 M Na⁺, **T_m ≈ 50 °C vs 47 °C**. Same bases, same bonds, different order, different stability.
+</details>
 
 ## 8. Topology: DNA is a closed object
 
-Take a circular double helix — a plasmid, a bacterial chromosome, or a eukaryotic chromatin loop anchored at both ends. Its **linking number** `Lk`, the number of times one strand passes through the closed loop formed by the other, is an integer and cannot change without breaking a strand.
+Try pulling apart two strands of a twisted rope whose ends are nailed down: pulling it open in the middle forces tighter coils to bunch up on either side. DNA in cells is either circular (bacteria, plasmids) or anchored into closed loops (eukaryotes), so its ends cannot spin freely.
 
 ![DNA supercoiling topology (*Lk* = *Tw* + *Wr*) regulated by topoisomerases I and II, plus four biologically critical non-B DNA structures formed at repeats: hairpins/cruciforms, G-quadruplexes, slipped CAG hairpins, and R-loops.](../figures/fig-02d-dna-topology-nonb.svg)
 
-```
-  Lk  =  Tw  +  Wr
-```
+That leads to **supercoiling** — the helix twisting around itself in 3D space:
 
-`Tw` (twist) counts how many times the strands wind around each other; `Wr` (writhe) counts how many times the axis crosses itself in space. `Lk` is invariant, so `Tw` and `Wr` trade. Unwind a region locally, decreasing `Tw`, and `Wr` must rise to compensate: the molecule coils around itself. It **supercoils**.
-
-Relaxed B-DNA has `Lk₀ = N/10.5` for `N` base pairs, and superhelical density is the normalised deviation:
-
-```
-  σ = (Lk − Lk₀) / Lk₀
-```
-
-In vivo σ runs about **−0.05 to −0.07**: cells hold their DNA *underwound*, as a deliberate energy store. Negative supercoiling pre-pays part of the cost of separating strands, so promoters open and origins fire more readily.
-
-**Transcription and replication both manufacture supercoils.** A polymerase tracking a helix must rotate relative to it once every 10.5 bp, and it cannot — it is tethered by a growing RNA, by bound processing factors, and in bacteria by ribosomes. So the DNA must rotate instead; and where the DNA is anchored too, the rotation has nowhere to go. Liu and Wang's **twin-domain model**:
+- **Cells deliberately keep DNA slightly underwound (negatively supercoiled).** Storing gentle unwinding tension makes it easier for cellular machines to open the helix at gene starts and replication origins.
+- **Reading or copying DNA manufactures intense twisting stress.** As a polymerase glides along a gene, it **overwinds (positively supercoils)** the DNA ahead of it and **underwinds (negatively supercoils)** the DNA behind it. Without relief, the torque rapidly stalls the enzyme.
 
 ```mermaid
 graph LR
     A["<b>behind</b><br/>(−) supercoiled<br/><i>underwound</i><br/>strands open easily"]
-    P["<b>RNA polymerase</b><br/>cannot spin:<br/>tethered by nascent RNA"]
+    P["<b>RNA polymerase</b><br/>cannot spin freely"]
     B["<b>ahead</b><br/>(+) supercoiled<br/><i>overwound</i><br/>torque resists unwinding"]
     A --- P --- B
-    T1["<i>bacteria:</i> topo I / topo III (type IA)<br/>relax (−) only, no ATP<br/>ΔLk = ±1"] -.-> A
-    T2["<i>bacteria:</i> gyrase<br/>removes (+) by introducing (−)<br/>ATP-dependent"] -.-> B
-    T3["<i>eukaryotes:</i> topo I (type IB) and topo II<br/>relax <b>either sign</b>, so either domain"] -.-> A
-    T3 -.-> B
+    T["<b>Topoisomerases</b><br/>cut, untangle, and reseal DNA<br/>to relieve stress on both sides"] -.-> A
+    T -.-> B
 ```
 
-**Topoisomerases** are the enzymes that change `Lk`. Type I cuts one strand and reseals it, and splits into two mechanisms that behave differently. **Type IA** — bacterial topo I, topo III — passes the intact strand through the break, so ΔLk = ±1 exactly, and it relaxes negative supercoils only. **Type IB** — human topo I, poxvirus topo — instead lets the helix swivel about the intact strand before resealing, so it relaxes *both* signs and changes `Lk` by one or many turns per catalytic event. Neither spends ATP; they are releasing stored torsional energy. (The exception is reverse gyrase, a type IA enzyme fused to a helicase domain, which burns ATP to *add* positive supercoils in hyperthermophiles.) Type II cuts *both* strands, passes an entire duplex through the gap, and reseals — ΔLk = ±2, ATP-dependent, and again indifferent to sign. Bacterial **DNA gyrase** is the special case that runs uphill: it actively *introduces* negative supercoils.
+**Topoisomerases** are the enzymes that fix this: **Type I** cuts one strand to let the twist relax, and **Type II** cuts *both* strands, passes another duplex right through the gap, and reseals it. Because they work constantly during DNA copying and transcription, drugs that jam topoisomerases mid-cut turn normal cell activity into lethal DNA breaks — making them powerful antibiotics (ciprofloxacin) and cancer chemotherapies (etoposide, doxorubicin, irinotecan).
+
+<details class="under-the-hood"><summary>Under the hood: linking number math (Lk = Tw + Wr) and topoisomerase classes</summary>
+
+For a closed DNA loop, the **linking number** `Lk` (how many times one strand winds through the other) is a topological integer invariant unless a strand is cut:
+
+```
+Lk = Tw + Wr
+```
+
+- `Tw` (**twist**) = helical turns of the two strands around each other (relaxed B-DNA has $Lk_0 = N / 10.5$).
+- `Wr` (**writhe**) = 3D coiling of the helix axis around itself (supercoils).
+- **Superhelical density:** $\sigma = (Lk - Lk_0) / Lk_0$. Living cells maintain $\sigma \approx -0.05\text{ to }-0.07$ (underwound).
+- **Topoisomerase subtypes:** **Type IA** (bacterial Topo I/III) relaxes negative supercoils in $\Delta Lk = \pm 1$ steps without ATP. **Type IB** (human Topo I) lets the strand swivel freely to relax either sign without ATP. **Type II** cuts both strands ($\Delta Lk = \pm 2$, ATP-dependent); bacterial **DNA gyrase** is a special Type II enzyme that actively pumps *in* negative supercoils.
+
+</details>
 
 ## 9. Flexibility, and what happens when B-form fails
 
-At 3.4 Å per base pair, 1 kb of B-DNA is 340 nm long — so the 3.1 Gb haploid human genome is about **1 m of molecule**, and a diploid nucleus holds ~2 m of it. But DNA is not a wire. Its **persistence length** is about **50 nm — roughly 150 bp** — at physiological salt: below that scale it behaves as a stiff rod, above it as a flexible polymer executing a random walk. Two consequences:
+One human cell packs ~2 metres of DNA into a tiny nucleus. Mechanically, double-stranded DNA acts like a **stiff rod below ~150 base pairs** and like a **flexible cooked noodle over longer distances**. That ~150 bp stiffness scale explains why wrapping ~147 bp tightly around a histone spool takes energy — and why easily bendable sequences prefer certain nucleosome spots ([Ch 03](03-genomes-chromosomes-chromatin.md)). Single-stranded DNA is much floppier.
 
-- A nucleosome bends about 147 bp around a histone octamer, far tighter than free DNA prefers. Nucleosome positioning is therefore sequence-dependent, because some sequences bend more cheaply than others ([Ch 03](03-genomes-chromosomes-chromatin.md)).
-- Single-stranded DNA is far floppier — persistence length of order 1–5 nm, depending strongly on salt. Melting a duplex converts a stiff rod into a coil, which is why denaturation changes viscosity and gel mobility so dramatically.
+Under twisting stress or in repetitive sequences, DNA can also fold out of B-form into alternative local shapes that matter in genomics and disease:
 
-Under torsional stress or with the right sequence, DNA leaves B-form entirely:
-
-| Structure | Sequence requirement | Note |
+| Structure | Sequence trigger | Why you'll meet it |
 |---|---|---|
-| **Hairpin / cruciform** | inverted repeat | Extrudes under negative supercoiling; a recombination and deletion hotspot |
-| **G-quadruplex (G4)** | four runs of ≥3 G | Four guanines make a planar tetrad via Hoogsteen bonds; tetrads stack with K⁺ between them |
-| **i-motif** | the C-rich complementary strand | Hemiprotonated C·C⁺ pairs; favoured at slightly acidic pH |
-| **Triplex / H-DNA** | polypurine·polypyrimidine mirror repeat | Third strand in the major groove |
+| **Hairpin / cruciform** | Inverted repeat (palindrome-like) | Causes deletions, repeat slippage, and PCR/sequencing hiccups |
+| **G-quadruplex (G4)** | Four runs of 3+ G's | Stacked four-G rings stabilised by potassium ($K^+$); enriched at promoters and telomeres; can stall polymerases |
+| **R-loop** | Nascent RNA stays stuck to DNA template | Leaves the other DNA strand exposed and fragile ([Ch 04](04-dna-replication.md)) |
 
-```
-        G ———— G
-        │  K⁺  │      Hoogsteen bonds, not Watson–Crick.
-        │      │      Four G's per tetrad; tetrads stack;
-        G ———— G      a potassium ion sits between them.
-```
+<details class="under-the-hood"><summary>Under the hood: persistence length and rarer non-B structures</summary>
 
-G-quadruplexes are not a curiosity. **G4-seq mapped 716,310 G4-forming sequences in the human genome** (Chambers et al. 2015) — most of them not predicted by the then-standard motif search. They are enriched at promoters, 5' UTRs, replication origins, and the telomeric TTAGGG repeat, they impede polymerases, and dedicated helicases exist to unwind them.
+- **Persistence length:** ~50 nm (~150 bp) for dsDNA at physiological salt, versus only ~1–5 nm for ssDNA.
+- **G4 abundance:** G4-seq mapped **716,310** G-quadruplex-forming regions in the human genome (Chambers et al. 2015), enriched at promoters, 5′ UTRs, and telomeric `TTAGGG` repeats; cells use dedicated helicases to unwind them.
+- **Other non-B forms:** **i-motifs** (C-rich complementary strand forming $C\cdot C^+$ pairs at slightly acidic pH) and **H-DNA / triplexes** (mirror-repeat polypurine·polypyrimidine tracts where a third strand tucks into the major groove).
+
+</details>
 
 ## 10. How this was worked out, and what it immediately implied
 
-Until 1950 the consensus was that DNA was too monotonous to carry information. Levene's **tetranucleotide hypothesis** held that DNA was a repeating ACGT unit; protein, with 20 letters, looked the better candidate — which is largely why Avery, MacLeod and McCarty's 1944 demonstration that the bacterial transforming principle was DNA met scepticism.
-
-**Erwin Chargaff** dismantled it. Measuring base composition across species he found that composition *varies* between species — killing the tetranucleotide hypothesis outright — and that within any species **A = T and G = C**. He reported the ratios; he did not propose pairing.
-
-**Rosalind Franklin and Raymond Gosling** produced Photo 51 at King's College London in May 1952, a fibre diffraction pattern of the hydrated B-form. It said three things at a glance: the X-shaped cross of reflections is the signature of a helix; the layer-line spacing gives a 34 Å repeat with a strong 3.4 Å meridional reflection, i.e. ten residues per turn; and the absent fourth layer line means the two strands are offset by about 3/8 of a turn — exactly what produces grooves of unequal width.
-
-The last piece was tautomeric. Watson's early models used the enol forms of the bases and could not be made to work; Jerry Donohue told him the keto forms were correct, and with keto bases the donor/acceptor patterns fall out immediately as A·T and G·C.
+Until 1950, many biologists assumed DNA was too simple to carry genetic information — proteins, with 20 letters, looked much more expressive. Three clues overturned that view in 1953:
 
 ```mermaid
 graph TD
-    C["<b>Chargaff 1950</b><br/>A = T, G = C;<br/>composition varies by species"]
-    F["<b>Franklin & Gosling 1952</b><br/>Photo 51: helical cross,<br/>34 Å pitch, 3.4 Å rise,<br/>4th layer line absent"]
-    D["<b>Donohue 1953</b><br/>bases are keto,<br/>not enol"]
-    M["<b>antiparallel double helix</b><br/>A·T and G·C pairs,<br/>unequal grooves"]
-    R["<b>each strand specifies the other</b><br/>→ a copying mechanism<br/>falls out of the structure"]
+    C["<b>Chargaff 1950</b><br/>A = T, G = C;<br/>ratios vary by species"]
+    F["<b>Franklin & Gosling 1952</b><br/>Photo 51 X-ray pattern:<br/>helix dimensions &amp; uneven grooves"]
+    D["<b>Donohue 1953</b><br/>correct chemical base forms"]
+    M["<b>Watson &amp; Crick 1953</b><br/>antiparallel double helix<br/>with A·T and G·C pairing"]
+    R["<b>each strand specifies the other</b><br/>→ copying mechanism falls out immediately"]
     C --> M
     F --> M
     D --> M
     M --> R
 ```
 
-The three papers appeared together in *Nature* on 25 April 1953. Watson and Crick's closes by noting that their pairing scheme immediately suggests "a possible copying mechanism for the genetic material" — the rare case of a structure that hands you the mechanism for free. If A always faces T and G always faces C, each strand fully specifies its partner, so separating them yields two templates. Meselson and Stahl confirmed it in 1958 ([Ch 04](04-dna-replication.md)).
+The punchline of Watson and Crick's famous 1953 *Nature* paper was practical: **the structure immediately explained copying.** If A always faces T and G always faces C, unzipping the two strands produces two ready-made templates. Five years later, Meselson and Stahl proved cells actually copy DNA this way ([Ch 04](04-dna-replication.md)).
 
-Franklin's unpublished data reached Watson and Crick without her knowledge or consent. She died in 1958, aged 37; the 1962 Nobel went to Watson, Crick and Wilkins, and the prize is limited to three recipients. The statute formally barring posthumous awards came later, in 1974 — but she had died four years before the announcement, and even the pre-1974 exception reached only those who died after being nominated in the same year.
+<details class="under-the-hood"><summary>Under the hood: Photo 51 details and historical credit</summary>
+
+- **Photo 51** (May 1952) was an X-ray fibre diffraction image of hydrated B-DNA by Rosalind Franklin and Raymond Gosling: the central X-cross proved a helix; layer-line spacing gave a 34 Å repeat and 3.4 Å base spacing (~10 bp/turn); and a missing 4th layer line proved the two backbones are offset rather than opposite — creating the major and minor grooves.
+- **Tautomers:** Watson's first models used the wrong chemical form (*enol*) of the bases until chemist Jerry Donohue corrected them to the *keto* form, making A·T and G·C snap into place.
+- **Credit:** Franklin's unpublished data reached Watson and Crick without her permission. She died in 1958 at age 37, four years before the 1962 Nobel Prize was awarded to Watson, Crick, and Maurice Wilkins.
+
+</details>
 
 ---
 
@@ -285,103 +278,66 @@ Franklin's unpublished data reached Watson and Crick without her knowledge or co
 
 | What people think | What's actually true |
 |---|---|
-| G·C pairs are stronger because they have three hydrogen bonds | In water those bonds are nearly free — the strands simply hydrogen-bond to water instead. GC-rich DNA melts higher because **G and C stack better**. By one careful decomposition, A·T *pairing* is net destabilising |
-| DNA is a rigid ladder | Persistence length ~150 bp. Beyond that it is a floppy polymer. It bends, writhes, and breathes open locally — all functionally required |
-| A protein must open the helix to read the sequence | The major groove exposes a distinct donor/acceptor/methyl pattern for each of the four base-pair orientations. Sequence-specific readout happens on intact duplex |
-| The minor groove just carries less information | It carries *categorically* less: it cannot distinguish A·T from T·A, or G·C from C·G. Minor-groove binders read shape, not identity |
-| 5'→3' is a bookkeeping convention | It is a chemical asymmetry with a mechanistic cause: the growing chain must carry the nucleophile so that proofreading does not destroy the reaction's energy source |
-| You can unwind DNA locally without consequence | In a topologically closed domain `Lk` is invariant. Unwinding here forces overwinding there. Every helix-opening process manufactures supercoils |
-| Negative supercoiling means "wound too tightly" | The opposite: **under**wound relative to relaxed B-form. Cells maintain σ ≈ −0.05 to −0.07 because it stores free energy that helps open promoters and origins |
-| A-DNA and Z-DNA are laboratory artefacts | A-form is the obligatory conformation of every RNA duplex and RNA:DNA hybrid. Z-DNA forms behind transcribing polymerases and is read by Zα-domain proteins |
-| Watson and Crick discovered DNA | They determined its structure. DNA was isolated in 1869 and shown to be the genetic material in 1944 and 1952 |
+| G·C pairs are stronger mainly because of their third hydrogen bond | In water, separating H-bonds just replaces them with H-bonds to water. GC-rich DNA is more stable mostly because **G and C stack better** |
+| DNA is a rigid ladder | It is stiff below ~150 bp and flexible above it; bending and local opening are essential for function |
+| Proteins must unzip DNA to read its sequence | The wide **major groove** exposes a unique chemical pattern for all four base-pair orientations, letting proteins read intact double-stranded DNA |
+| `5'→3'` is just an arbitrary labelling convention | It reflects real chemical asymmetry — polymerases can only add new nucleotides to the `3'` end |
+| Unwinding DNA locally has no side effects | Because cellular DNA ends are pinned, unwinding one spot creates overwinding torque ahead that topoisomerases must continuously relieve |
+| Negative supercoiling means "wound too tightly" | The opposite — it means **underwound**, storing tension that makes opening the helix easier |
+| Watson and Crick discovered DNA | They solved its 3D double-helix structure in 1953; DNA itself was isolated in 1869 and shown to carry genetic information in 1944–1952 |
 
-## Worked example: how much supercoiling does one gene generate?
+## Worked example: why topoisomerases are not optional
 
-Take RNA polymerase II transcribing a 10 kb gene at 2 kb/min.
+Imagine RNA polymerase reading an ordinary 10,000-base human gene at typical speed (~2,000 bases per minute):
 
-**1. Convert to turns per second.** 2 kb/min = 2,000/60 ≈ 33 bp/s. At 10.5 bp per turn:
+1. **Every ~10.5 bases is one full twist of the double helix.** Reading 10,000 bases means unwinding nearly **1,000 full turns** in five minutes (~3 turns every second).
+2. **The polymerase can't spin freely** around the DNA because it is bulky and dragging a growing RNA tail — so the twist gets pushed into the DNA itself: **~3 overwound turns per second piling up ahead**, and **~3 underwound turns per second piling up behind**.
+3. **A typical anchored chromosome loop can only absorb a few hundred turns of twist** before mechanical resistance jams the polymerase completely.
+4. **Conclusion:** Topoisomerases aren't occasional janitors — they run nonstop behind every active gene and replication fork. And that's why drugs that freeze topoisomerases mid-cut (like ciprofloxacin in bacteria or etoposide and irinotecan in human tumours) shatter dividing cells so effectively.
 
-```
-  33 bp/s ÷ 10.5 bp/turn  =  3.2 turns/s
-```
+<details class="under-the-hood"><summary>Under the hood: the exact supercoiling arithmetic</summary>
 
-**2. Each turn is two supercoils.** `Lk` is conserved, so every turn the polymerase fails to make around the helix appears as +1 ahead and −1 behind. The enzyme is generating roughly **3 positive supercoils per second downstream and 3 negative per second upstream**.
+- Speed: $2{,}000\text{ bp/min} \approx 33\text{ bp/s} \implies 33 / 10.5 \approx 3.2\text{ turns/s}$.
+- Total over a 10 kb gene (300 s): $10{,}000 / 10.5 \approx 952$ positive supercoils ahead and 952 negative behind.
+- Torsional budget of a 100 kb anchored chromatin loop: $Lk_0 = 100{,}000 / 10.5 \approx 9{,}524$. At resting $\sigma \approx -0.06$, $\Delta Lk \approx -571$ turns — exceeded in under three minutes by a single polymerase!
 
-**3. Total over the gene.** 10,000 bp ÷ 10.5 = **952 turns**, taking 300 s. So ~950 supercoils of each sign, per polymerase, per pass.
-
-**4. How much can the DNA absorb?** Suppose the gene sits in a chromatin loop of 100 kb anchored at both ends ([Ch 50](../part-10-functional-genomics/50-3d-genome.md)). Its relaxed linking number is:
-
-```
-  Lk₀ = 100,000 / 10.5 = 9,524
-```
-
-At the physiological σ ≈ −0.06, the domain's resting ΔLk is:
-
-```
-  ΔLk = σ · Lk₀ = −0.06 × 9,524 ≈ −571
-```
-
-So the entire torsional budget of a 100 kb domain is roughly ±570 turns.
-
-**5. Conclude.** One polymerase generates ~950 turns of each sign in five minutes, well past what the domain can hold; torque would stall it in under three. And that is *one* polymerase — an active gene carries many, and replication forks build positive supercoils faster still. **Topoisomerases therefore run continuously, everywhere, at high throughput.** They are not occasional maintenance; they are a mandatory part of every transcription and replication event.
-
-The clinical corollary is immediate. Topoisomerases work through a transient covalent enzyme–DNA intermediate, so a drug that traps that intermediate turns an ordinary catalytic cycle into a permanent DNA break. That is how fluoroquinolones (ciprofloxacin, against bacterial gyrase and topo IV), etoposide and doxorubicin (human topo II), and irinotecan and topotecan (human topo I) kill cells. Three drug classes downstream of one conserved quantity.
+</details>
 
 ## Connections
 
-- **Back to:** [Ch 01 §2](../part-00-orientation/01-chemistry-and-cell-primer.md) derived the helix qualitatively from water and charge; this chapter supplies the numbers. [Ch 00 §1](../part-00-orientation/00-the-whole-story.md) introduced complementarity
-- **Forward to:** [Ch 03](03-genomes-chromosomes-chromatin.md) bends this molecule around histones — persistence length is why that costs energy. [Ch 04](04-dna-replication.md) is the copying mechanism the structure implies, and inherits both the 3'-OH constraint and the supercoiling problem. [Ch 05](05-transcription.md) opens the helix and pays the topological price. [Ch 22](../part-04-gene-regulation/22-eukaryotic-transcriptional-regulation.md) reads the major groove. [Ch 36](../part-08-methods/36-core-molecular-methods.md) exploits melting and reannealing in PCR and hybridisation. [Ch 42](../part-09-genomics/42-read-alignment.md) depends on reverse-complement symmetry being exact. [Ch 20A §2](../part-03-genome-instability/20A-bacterial-and-phage-genetics.md) is the experiment that made DNA the genetic material — and explains why Avery was doubted for a decade, since the tetranucleotide hypothesis held that a molecule of four monotonously repeating units could not carry information
+- **Back to:** [Ch 00](../part-00-orientation/00-the-whole-story.md) introduced base pairing; [Ch 01](../part-00-orientation/01-chemistry-and-cell-primer.md) showed how water and charge drive the helix shape.
+- **Forward to:** [Ch 03](03-genomes-chromosomes-chromatin.md) wraps ~150 bp segments around histones; [Ch 04](04-dna-replication.md) deals directly with `5'→3'` extension and unwinding stress; [Ch 22](../part-04-gene-regulation/22-eukaryotic-transcriptional-regulation.md) uses major-groove reading; [Ch 36](../part-08-methods/36-core-molecular-methods.md) uses melting and annealing in PCR; [Ch 41](../part-09-genomics/41-data-formats.md) and [Ch 42](../part-09-genomics/42-read-alignment.md) rely on strand direction and reverse complements.
 
 ## Check yourself
 
-**1. A transcription factor must distinguish `GATA` from `GTTA`. Which groove does it read, and why can't it use the other?**
+**1. A regulatory protein needs to tell `GATA` apart from `GTTA` without opening the double helix. Which groove does it read, and why won't the other groove work?**
 
 <details><summary>Answer</summary>
 
-The major groove, where each of A·T, T·A, G·C and C·G presents a distinct pattern of donors, acceptors and (for thymine) a methyl group. The two sequences differ only at position 2, A·T versus T·A — and in the minor groove those two are indistinguishable. Minor-groove binders read shape (groove width, propeller twist) rather than base identity, and are correspondingly less specific.
+It reads the **major groove**, which exposes a distinct chemical signature for all four base-pair orientations (`A·T`, `T·A`, `G·C`, `C·G`). The two sequences differ only at position 2 (`A·T` vs. `T·A`), and in the **minor groove** those two orientations look chemically identical — so minor-groove binders sense local DNA shape rather than exact base identity.
 
 </details>
 
-**2. Two 20-mers have identical base composition. Explain how their melting temperatures can differ by several degrees, and what that implies about the source of duplex stability.**
+**2. Two 20-base DNA duplexes have the exact same counts of A, C, G, and T, yet one melts 3 °C hotter than the other. How is that possible?**
 
 <details><summary>Answer</summary>
 
-Identical composition means an identical hydrogen-bond count, so if pairing set the stability the two T_m values would have to be equal. They are not, because the *stacks* differ: stability sums over the L−1 dinucleotide steps, which range from about −0.6 kcal/mol (5'-TA) to −2.2 kcal/mol (5'-GC) at 37 °C. Rearranging the same bases changes which stacks occur.
-
-This is the practical form of the stacking argument. The nearest-neighbour model every primer-design tool runs has no parameter for "a base pair" at all — its parameters are indexed by stack.
+Because duplex stability is dominated by **base stacking between adjacent letters**, not just total hydrogen-bond counts. Rearranging the same bases creates different neighbouring pairs (stacks), changing how tightly the helix holds together — which is why primer-design tools use nearest-neighbour models rather than simple GC%.
 
 </details>
 
-**3. A circular plasmid of 4,200 bp is found to have Lk = 380. Compute σ. Is the molecule over- or underwound, and would you expect this in a cell?**
+**3. Why do cells maintain DNA in a slightly *negatively supercoiled* (underwound) state, and what happens if you block topoisomerases during transcription or replication?**
 
 <details><summary>Answer</summary>
 
-Relaxed linking number: `Lk₀ = 4,200 / 10.5 = 400`. So `ΔLk = 380 − 400 = −20`, and
-
-```
-  σ = ΔLk / Lk₀ = −20 / 400 = −0.05
-```
-
-Negative, so **underwound** — negatively supercoiled, and entirely typical: cells hold σ around −0.05 to −0.07. Since `Lk = Tw + Wr` is fixed, the deficit is shared between reduced twist (locally separated strands) and negative writhe (the molecule coiling on itself). The stored free energy lowers the cost of opening promoters and origins, which is why this state is actively maintained rather than merely tolerated.
+Being slightly underwound stores gentle unwinding tension that makes it easier to open the helix at promoters and replication origins. If topoisomerases are blocked, overwinding torque builds up rapidly ahead of moving polymerases and stalls them — and drugs that trap topoisomerases mid-cut turn routine untangling into lethal double-strand DNA breaks.
 
 </details>
 
-**4. Every known DNA polymerase extends the 3' end and none extends the 5' end. Give the chemical reason, and one large consequence.**
+**4. Why does reverse-complementing a DNA sequence — reversing the order *and* flipping A↔T, C↔G — matter when working with genomic files or DNA ML models?**
 
 <details><summary>Answer</summary>
 
-The reaction is nucleophilic attack by the chain's 3'-hydroxyl on the α-phosphate of an incoming dNTP, driven by release of pyrophosphate. The energy therefore arrives attached to the *incoming* nucleotide, not the chain. Reverse the polarity and the triphosphate would sit on the growing end — so any proofreading excision of a mis-inserted base would also remove the reaction's energy source, and synthesis could not resume. Extension is 5'→3' because it is the only direction in which error correction is affordable.
-
-The consequence: since the strands are antiparallel, a replication fork moving in one direction can copy one template continuously and must copy the other in short backwards-facing pieces — Okazaki fragments, and the entire leading/lagging asymmetry of [Ch 04](04-dna-replication.md).
-
-</details>
-
-**5. Photo 51's fourth layer line is missing. What does that absence tell you, and why does it matter for gene regulation?**
-
-<details><summary>Answer</summary>
-
-A missing layer line is destructive interference between the two strands' scattering: the strands are not diametrically opposite but offset along the axis by roughly 3/8 of a turn. That offset is exactly what makes the two backbone-to-backbone gaps unequal — it *is* the major and minor groove.
-
-It matters because the wider groove is what makes sequence readable from outside. A gap ~22 Å across admits an α-helix and exposes the full donor/acceptor/methyl pattern of every base pair, so a transcription factor can identify its site without melting the duplex, without ATP, and fast enough to regulate on a physiological timescale. Had the strands been diametrically opposed, sequence-specific binding would have required opening the helix, and gene regulation as it exists would be impossible.
+Because DNA strands are antiparallel and always read `5'→3'`. A gene on the opposite strand reads backwards along the reference sequence using the complementary bases. Forgetting to reverse-complement scrambles motifs, codons, and variant effects — which is why Bio-ML models either standardize strand orientation or enforce reverse-complement symmetry.
 
 </details>

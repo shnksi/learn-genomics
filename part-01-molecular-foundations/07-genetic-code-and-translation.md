@@ -1,32 +1,31 @@
 # 07 — The genetic code and translation
 
-> **Before this:** [Ch 05](05-transcription.md) · [Ch 06](06-rna-processing.md) · [Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md) · **Time:** ~40 min
+> **Before this:** [Ch 05](05-transcription.md) · [Ch 06](06-rna-processing.md) · [Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md) · **Time:** ~20 min
 
 ## What you'll be able to do
 
-- Translate any sequence by hand in any of six reading frames, say which frame is real and why, and derive why the code has to be triplet and many-to-one rather than ambiguous
-- Derive the tolerance of the third codon position from the wobble rules, rather than memorising it
-- Show quantitatively that the code minimises the damage done by mutation and mistranslation — and say what "arranged to" can and cannot mean
-- Predict what the standard translation table gets wrong on a mitochondrial gene, and distinguish a reassigned codon from a stop recoded for selenocysteine or pyrrolysine
-- Explain where translational fidelity actually comes from, and why the ribosome is not the answer
-- Predict which AUG a ribosome starts at from Shine–Dalgarno or Kozak context, and explain why bacterial mRNAs can be polycistronic and eukaryotic ones cannot
-- Classify any coding single-nucleotide change as synonymous, missense, nonsense or frameshift, predict its severity, and give four distinct mechanisms by which a *synonymous* change can still be pathogenic
+- Explain why the genetic code uses **triplets (64 codons → 20 amino acids + stop)** with no punctuation, and why any double-stranded DNA has **six possible reading frames**
+- Explain **wobble pairing** conceptually — why third-codon-position changes are usually synonymous
+- Explain why the genetic code is unusually **error-tolerant** (and why 2nd-position codon changes hurt most)
+- Recognise when the **standard translation table breaks** (especially mitochondrial genes) so you always configure bioinformatics tools properly
+- Explain where translation accuracy actually lives (**20 aminoacyl-tRNA synthetases**, not the ribosome!)
+- Contrast **bacterial** (Shine–Dalgarno, multi-gene operons) vs. **eukaryotic** (5′ cap scanning + Kozak, single-gene mRNAs) translation initiation
+- Classify coding mutations (**synonymous, missense, nonsense, stop-loss, frameshift**) and explain why **synonymous does not mean silent**
 
 ## The core idea
 
-Translation is a decoder under a hard constraint: four input symbols, twenty outputs, no punctuation, no length prefix, and no way to re-synchronise if it loses its place.
+Translation is a decoder with tough engineering constraints: **4 input letters, 20 output amino acids, no separators between words, and no way to resync if it loses its count.**
 
-Almost everything about the code follows. Three symbols per group, because two give only 16. Sixty-four groups for twenty outputs, so the mapping is many-to-one. No separators, so the frame is set once at the start and thereafter maintained purely by counting — which makes an inserted base catastrophic and a substituted base usually survivable.
-
-The one thing *not* forced is which codon means which amino acid. That could have been arbitrary. It is not: the code is laid out so that the errors which actually happen most often yield either the same amino acid or a chemically similar one. That is the most interesting fact in this chapter, and §4 quantifies it.
+Almost everything about the genetic code falls out of that setup:
+- **Triplets ($4^3 = 64$):** Two letters only give 16 combinations (too few for 20 amino acids); three give 64, making the code **redundant (degenerate)** — multiple codons map to the same amino acid, though no codon is ever ambiguous.
+- **No punctuation:** Once the start position is locked in, the ribosome simply counts in threes — which is why inserting or deleting 1 base scrambles everything downstream (**frameshift**), while substituting 1 base often does little harm.
+- **Error-tolerant layout:** The codon table isn't random — the most frequent typos usually yield the exact same amino acid or a chemically similar one.
 
 ---
 
 ## 1. Why triplets, and what 64 → 20 costs
 
-One base per amino acid gives 4 possibilities; two give 16 — still short of 20; three give 64. Three is the smallest group size that works.
-
-Sixty-four codons for twenty amino acids plus a stop signal makes the code **degenerate**: most amino acids have several codons. Degenerate, not ambiguous — one codon never means two things.
+Sixty-one codons specify the **20 amino acids** (ranging from 1 codon each for Met and Trp up to 6 each for Leu, Ser, and Arg), and **3 codons** (`UAA`, `UAG`, `UGA`) signal **STOP**.
 
 ```
           ┌──────────────────── second position ────────────────────┐
@@ -52,228 +51,166 @@ Sixty-four codons for twenty amino acids plus a stop signal makes the code **deg
           │  GUA  Val     GCA  Ala     GAA  Glu     GGA  Gly        │   A
           │  GUG  Val     GCG  Ala     GAG  Glu     GGG  Gly        │   G
  ─────────┴─────────────────────────────────────────────────────────┴────────
-   ◄ AUG is both methionine and the start codon.  61 sense codons + 3 stops.
+   ◄ AUG is both methionine and the standard start codon.
 ```
 
-Degeneracy is unevenly distributed, and the pattern matters later:
+Three key properties: **non-overlapping** (each base belongs to only one codon), **unpunctuated** (strictly counted in threes from the start), and **near-universal** across life (so you can express a human gene inside bacteria — with minor exceptions in §5).
 
-| Codons per amino acid | Amino acids |
-|---|---|
-| 6 | Leu, Ser, Arg |
-| 4 | Ala, Gly, Pro, Thr, Val |
-| 3 | Ile |
-| 2 | Phe, Tyr, Cys, His, Gln, Asn, Lys, Asp, Glu |
-| 1 | Met, Trp |
+<details class="under-the-hood"><summary>Under the hood: degeneracy breakdown and Crick's comma-free code</summary>
 
-(3×6 + 5×4 + 1×3 + 9×2 + 2×1 = 61 ✓)
+- **Degeneracy counts:** 6 codons (Leu, Ser, Arg); 4 codons (Ala, Gly, Pro, Thr, Val); 3 (Ile); 2 (Phe, Tyr, Cys, His, Gln, Asn, Lys, Asp, Glu); 1 (Met, Trp) → $3(6)+5(4)+3+9(2)+2(1) = 61$ sense codons.
+- **Historical cautionary tale:** In 1957 Crick and colleagues proposed a mathematically elegant "comma-free" code where out-of-frame triplets could never form valid codons — which happened to allow *exactly* 20 words. Nirenberg and Matthaei's 1961 experiment proved nature ignored it: `UUU` encodes phenylalanine, and `UUU` is forbidden in any comma-free code.
 
-Three further properties. **Non-overlapping**: base 4 belongs to codon 2 and nothing else — an overlapping code would make most substitutions change three residues at once and would savagely restrict which protein sequences are expressible. **No punctuation**: no separator between codons, the frame held only by counting from the start. **Near-universal**: the same table runs in *E. coli*, yeast, wheat and you, which is why you can express a human gene in bacteria and is strong evidence of single common descent (§5 covers the exceptions).
-
-> The best cautionary tale in molecular biology sits here. In 1957 Crick, Griffith and Orgel proposed a **comma-free code**: triplets chosen so that no out-of-frame reading of two adjacent codons is itself valid. Such a code needs no punctuation and cannot lose its frame — and the maximum size of such a set over four letters is *exactly 20*. It was too beautiful to be false, and it was false. Nirenberg and Matthaei's 1961 poly-U experiment showed UUU codes for phenylalanine, and UUU is excluded from every comma-free code.
+</details>
 
 ## 2. Reading frames
 
-Double-stranded DNA can be read in **six frames**: three offsets on each strand. A translator that doesn't know which is real must produce all six.
+Any stretch of double-stranded DNA can be read in **six reading frames** — 3 starting offsets on the forward strand, and 3 offsets on the reverse complement:
 
 <div class="step-walkthrough" data-walkthrough="translation-elongation"></div>
 
 ![Ribosomal translation elongation across the A, P, and E sites, reading-frame shifts caused by single-base insertions, and wobble base-pairing at the third codon position explaining why the 64-codon genetic code tolerates synonymous third-base changes.](../figures/fig-07-translation-ribosome.svg)
 
 ```
-        1         2
-        123456789012345678901
 top  5'-GACATGGCTAGCAAGGAGTTC-3'
-bot  3'-CTGTACCGATCGTTCCTCAAG-5'
-
-FORWARD — read the TOP strand 5'→3':  GACATGGCTAGCAAGGAGTTC
- +1     GAC ATG GCT AGC AAG GAG TTC      Asp Met Ala Ser Lys Glu Phe
+ +1     GAC ATG GCT AGC AAG GAG TTC      Asp Met Ala Ser Lys Glu Phe   ← open frame with ATG!
  +2     G · ACA TGG CTA GCA AGG AGT tc       Thr Trp Leu Ala Arg Ser
- +3     GA · CAT GGC TAG CAA GGA GTT c       His Gly *** Gln Gly Val
-
-REVERSE — read the REVERSE COMPLEMENT 5'→3':  GAACTCCTTGCTAGCCATGTC
- -1     GAA CTC CTT GCT AGC CAT GTC      Glu Leu Leu Ala Ser His Val
- -2     G · AAC TCC TTG CTA GCC ATG tc       Asn Ser Leu Leu Ala Met
- -3     GA · ACT CCT TGC TAG CCA TGT c       Thr Pro Cys *** Pro Cys
-
-    · = bases skipped to set the offset;  lowercase = trailing partial codon
-    *** = stop
+ +3     GA · CAT GGC TAG CAA GGA GTT c       His Gly *** Gln Gly Val   ← hits STOP immediately
+(plus 3 more frames on the reverse complement: -1, -2, -3)
 ```
 
-Twenty-one bases, six unrelated peptides: sequence carries no meaning without a frame, and no frame without a start. Note what marks the real one — +1 is the only frame with an `ATG` followed by an uninterrupted open run, while +3 and −3 hit stops within three or four codons.
-
-**Start** is **AUG**, which is also methionine, so every nascent protein begins with Met (formyl-Met in bacteria), usually cleaved off later. Bacteria also start at GUG and UUG: a start codon is identified by *context*, not by the triplet alone (§7). **Stop** is **UAA, UAG, UGA** — no tRNA reads them; a protein release factor does.
-
-Now the calculation underwriting all ORF-finding ([Ch 44](../part-09-genomics/44-annotation.md)). In random equal-base sequence each codon is a stop with probability 3/64, so codons-until-stop is geometric and the expected open run is **64/3 ≈ 21 codons**; the chance a random 100-codon run contains no stop is (61/64)¹⁰⁰ ≈ 0.008, about 1 in 120. That gap between 21 and 100 is why a length threshold separates coding sequence from noise in prokaryotes — and why it collapses in eukaryotes, where exons are short and interrupted by introns ([Ch 06](06-rna-processing.md)).
+Notice how software finds genes (**open reading frames, or ORFs**): in random DNA, 3 out of 64 codons are stops — meaning random sequence hits a stop roughly **every ~21 codons** on average. A long uninterrupted stretch of 100+ codons without a stop is almost certainly a real coding gene in bacteria (though in humans, exons are chopped up by introns, so gene finders need splicing models too; [Ch 44](../part-09-genomics/44-annotation.md)).
 
 ## 3. Wobble: why the third base is cheap
 
-In every four-codon family the third base is irrelevant; in every two-codon family it matters only as pyrimidine-versus-purine. Why systematically the third?
+Look back at the codon table: in many blocks, changing the **third letter** leaves the amino acid completely unchanged. Why specifically the third?
 
 ![Transfer RNA cloverleaf architecture (separating the 3′-CCA amino-acid acceptor stem from the anticodon loop), third-position wobble pairing rules (including three-way inosine recognition), and aminoacyl-tRNA synthetase fidelity.](../figures/fig-07b-trna-wobble.svg)
 
-Because of how a tRNA reads it. The **anticodon** is three bases — numbered 34, 35, 36 — pairing antiparallel with the codon:
+Inside the ribosome, each mRNA codon pairs with a 3-letter **anticodon** on a **transfer RNA (tRNA)** carrying an amino acid. The ribosome checks positions **1 and 2** strictly for exact Watson–Crick pairing, but leaves **position 3** slightly loose — allowing flexible **wobble pairing** where a single tRNA can recognise 2 or 3 different codons ending in different letters!
 
-```
-   mRNA   5'-  A     A     G  -3'      codon 5'-AAG-3'  = Lys
-                |     |     |
-   tRNA   3'-  U     U     C  -5'      anticodon 3'-UUC-5'  (written 5'-CUU-3')
-               36    35    34
-                            ↑
-              anticodon position 34 = the WOBBLE position;
-              it pairs with the THIRD base of the codon
-```
+Because of wobble, cells don't need 61 different tRNAs (the theoretical minimum is ~31; human mitochondria get by with just 22). And computationally, wobble is why 3rd-codon positions evolve much faster than 1st/2nd positions — powering the **`dN/dS` evolutionary selection tests** you will use in [Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md) and protein language models!
 
-Positions 35 and 36 are held in strict Watson–Crick geometry — 16S rRNA bases inspect the minor groove of those two pairs and reject anything non-canonical. Position 34 sits at the end of the loop, is not inspected that way, and tolerates pairings rejected elsewhere. Crick formalised this in 1966 as the **wobble hypothesis**:
+<details class="under-the-hood"><summary>Under the hood: Crick's wobble pairing table</summary>
+
+Anticodon position 34 pairs antiparallel with codon position 3:
 
 | Anticodon base 34 | Pairs with codon base 3 |
 |---|---|
-| C | G |
-| A | U |
-| **U** | A, **G** |
-| **G** | C, **U** |
-| **I** (inosine) | U, C, **A** |
+| `C` | `G` |
+| `A` | `U` |
+| `U` | `A`, **`G`** |
+| `G` | `C`, **`U`** |
+| **`I`** (inosine, modified A) | `U`, `C`, **`A`** |
 
-Inosine is a modified adenosine made after transcription, and is the promiscuous one: a single I34 tRNA reads three codons.
-
-The consequence is arithmetic. Sixty-one sense codons do not need sixty-one tRNAs — the minimum set is **31** (plus a dedicated initiator). Real genomes sit above the minimum for speed and regulation rather than necessity: human cells carry roughly 450 tRNA genes in about 49 anticodon families, while human mitochondria, under strong pressure for compactness, manage with 22.
-
-> Wobble is why "third position" and "synonymous" are nearly the same statement. dN/dS ([Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md)) exists because third positions are largely free to drift; codon usage bias exists because they are free but not *unused*; and the near-zero cost of third-position change is why the code can absorb mutation at all.
+</details>
 
 ## 4. The code is not an accident
 
-Suppose the 64 codons had been assigned arbitrarily — the **frozen accident** view, in which the assignment was fixed by chance early and can no longer move because any change would rewrite every protein at once. Then the chemistry of the amino acid at CUU would be uncorrelated with that at AUU. It isn't, and the structure is visible in the table.
+The genetic code's layout dramatically cushions mutational damage:
+- **Position 3** is mostly silent — especially for **transitions** (`C↔T` and `A↔G`, the most frequent mutations in biology), which are synonymous in almost every codon family.
+- **Position 1** mutations often swap to a chemically similar amino acid.
+- **Position 2** is the most dangerous: **every `U` at position 2 is hydrophobic**, and **every `A` at position 2 is polar/charged or stop** — so a 2nd-position mutation always changes the amino acid *and* usually flips its chemistry!
 
-**Second position is a hydrophobicity axis.** Every codon with U at position 2 encodes a hydrophobic residue — Phe, Leu, Ile, Met, Val, no exceptions. Every codon with A at position 2 encodes a polar or charged one (Tyr, His, Gln, Asn, Lys, Asp, Glu) or a stop. C at position 2 gives the small ones: Ser, Pro, Thr, Ala. Position 2 has no degeneracy, so a mutation there always changes the amino acid — and since the columns *are* position 2, it necessarily carries the residue out of its chemical class as well. That is the real content of the column structure: it cushions first- and third-position changes, which stay in their column and so keep the class, and offers nothing whatever at position 2. Hence the second position is the one to look at hardest.
+<details class="under-the-hood"><summary>Under the hood: "one in a million" and why the code is structured this way</summary>
 
-**The degeneracy pattern is aligned to the mutation spectrum.** Point mutations are not uniform: **transitions** (purine↔purine, pyrimidine↔pyrimidine) run roughly twice as frequent as transversions, and more than that in exomes, because of deamination and mispairing chemistry ([Ch 16](../part-03-genome-instability/16-mutation.md)). Now inspect the two-fold degenerate families. *Every one* splits {U, C} against {A, G} — pyrimidines against purines, exactly the transition partition. A third-position transition is therefore synonymous in every two-fold family and trivially so in every four-fold family. The exceptions are AUA/AUG and UGA/UGG, involving Met and Trp — precisely the two amino acids with a single codon each, where no arrangement could have helped.
+When Freeland & Hurst (1998) compared the natural code against random permutations weighted by realistic mutation biases, **fewer than 1 in a million** random codes did better at minimising chemical disruption. Three non-exclusive explanations exist: (1) **adaptive selection** for error minimisation, (2) **stereochemical affinity** between codons and amino acids, and (3) **biosynthetic coevolution** (new amino acids inherited codons from chemically related precursor amino acids).
 
-The most common class of mutation, at the least constrained position, is silent almost by construction. That is not what an arbitrary assignment looks like.
-
-**How unlikely?** Generate random codes by permuting amino acids over the same block structure, and score each by the mean change in a chemical property (usually **polar requirement**) caused by a random point mutation. Haig and Hurst (1991) placed the natural code in roughly the top 0.02%. Freeland and Hurst (1998) added realistic weighting — transitions over transversions, mistranslation more frequent at position 3 than 1 than 2 — and found **fewer than one in a million** random codes beat it. Hence their title: *The Genetic Code Is One in a Million*.
-
-That establishes extreme non-randomness with respect to error cost. It does not settle *why*, among three explanations still argued over and not mutually exclusive:
-
-| Hypothesis | Claim | Trouble with it |
-|---|---|---|
-| **Adaptive** | Selection reassigned codons to reduce the damage of errors | Any reassignment changes every protein simultaneously; each step has to be near-neutral |
-| **Stereochemical** | Codons or anticodons have physical affinity for their amino acids | Some support from aptamer-selection experiments; far from general |
-| **Coevolution / expansion** | The code grew from a smaller set as biosynthesis produced new amino acids; chemically related amino acids inherited related codons | Explains the block structure without requiring selection *for* error tolerance |
-
-The third route predicts the correlation as a *side-effect*: biosynthetically related amino acids are also chemically similar. "Strikingly non-random" and "adaptive" are different claims, and this is a good place to keep them apart.
+</details>
 
 ## 5. "Near-universal" — the deviations
 
-**Mitochondria** run their own code, differing by lineage. The human mitochondrial table:
+The standard table covers nearly all nuclear genes — **but not mitochondria!**
 
-| Codon | Standard | Human mitochondrial |
+| Codon | Standard table | Human mitochondrial table |
 |---|---|---|
-| UGA | STOP | **Trp** |
-| AUA | Ile | **Met** (and can initiate) |
-| AGA, AGG | Arg | **STOP** |
+| `UGA` | STOP | **Trp** |
+| `AUA` | Ile | **Met** (and start) |
+| `AGA`, `AGG` | Arg | **STOP** |
 
-Reassignment is cheap when the affected proteome is 13 proteins long and the tRNA set is 22 molecules. Some ciliates read UAA/UAG as Gln; some yeasts read CUG as Ser. Annotate a mitochondrial gene with the standard table and you get nonsense — which is why every annotation tool takes a translation-table parameter.
+**Practical bioinformatics rule:** Translating a mitochondrial sequence with the standard code produces bogus premature stops everywhere. Every sequence library (like Biopython) accepts a **translation table ID** — always match it to the organism and organelle.
 
-**Amino acids 21 and 22** are inserted co-translationally by recoding a stop in a specific context. **Selenocysteine (Sec, U)** goes in at **UGA** when a **SECIS** stem-loop is present — in the 3′ UTR in eukaryotes, immediately downstream in bacteria — using a dedicated tRNA and elongation factor; humans have about 25 selenoproteins. **Pyrrolysine (Pyl, O)** goes in at **UAG** in some methanogenic archaea and a few bacteria — but unlike Sec it needs no cis-acting element at all. The dedicated PylRS/tRNA<sup>Pyl</sup> pair suppresses UAG on its own, and suppression efficiency is essentially indifferent to what lies downstream; a **PYLIS** stem-loop was proposed by analogy to SECIS and has not held up as a requirement. That context-independence is exactly why the pair was co-opted as the workhorse of synthetic genetic-code expansion. Both are genuine expansions rather than misreadings — the machinery is dedicated, not a slipped ribosome — but they get there by different routes: Sec insertion is licensed by context, Pyl by the synthetase alone.
+Biology also has two rare extra amino acids (**#21 selenocysteine** at recoded `UGA` stops in ~25 human proteins, and **#22 pyrrolysine** at `UAG` in some archaea), plus occasional **stop-codon readthrough** (which some experimental therapies try to boost for stop-codon diseases).
 
-**Stop-codon readthrough** is the stochastic version — in certain contexts the ribosome fails to terminate at a measurable rate and runs to the next in-frame stop, giving a C-terminally extended protein. Programmed at hundreds of *Drosophila* genes; a handful are established in humans, including a *VEGFA* extension. It matters therapeutically too: promoting readthrough is a strategy against diseases caused by premature stops, on the logic that a little full-length protein beats none.
+<details class="under-the-hood"><summary>Under the hood: selenocysteine (SECIS) and pyrrolysine</summary>
+
+- **Selenocysteine (Sec, U):** Inserted at `UGA` only when a downstream RNA hairpin (**SECIS element**) recruits a dedicated elongation factor and tRNA.
+- **Pyrrolysine (Pyl, O):** Inserted at `UAG` in methanogenic archaea via a self-contained PylRS/tRNA pair with no downstream RNA motif required — which is why bioengineers use it to add synthetic amino acids to proteins.
+
+</details>
 
 ## 6. Where fidelity actually lives
 
-A tRNA is an adaptor whose two ends know nothing about each other.
+A tRNA is an L-shaped adaptor with two completely separate ends ~75 Å apart: the **anticodon** on one tip, and the **amino acid** attached at the other.
 
-```
-   cloverleaf (secondary)                       L-shape (tertiary)
+> **Surprise:** **The ribosome does *not* know which amino acid is attached to a tRNA!** It only checks whether the codon and anticodon match. If you trick a cysteine-reading tRNA into carrying alanine (Chapeville's classic 1962 experiment), the ribosome obediently puts alanine at every cysteine position!
 
-        acceptor stem ── CCA-3'  ← amino acid          amino acid
-        ‖‖‖‖‖‖‖                                             ↑
-      ┌─┘     └─┐                                   ┌───────┘
-    D arm     TΨC arm                               │
-      └─┐     ┌─┘                                   │   ~70–80 Å apart
-        anticodon stem                              │
-        ‖‖‖‖‖                                       └──────────► anticodon
-         (34)(35)(36)  ← anticodon
-```
+So where does the genetic code actually live? In **20 charging enzymes** called **aminoacyl-tRNA synthetases** — one per amino acid — that match each amino acid to its right tRNAs using a two-stage "double sieve" proofreading pocket (rejecting molecules too big, then snipping off smaller look-alikes).
 
-Roughly 76–90 nucleotides, heavily modified after transcription, folding to a cloverleaf in two dimensions and an L in three. The amino acid is esterified to the 3′-terminal **CCA**; the anticodon sits ~70–80 Å away at the far tip, with nothing coupling them. A tRNA is a lookup-table entry, only as correct as whoever wrote it — an **aminoacyl-tRNA synthetase**, one per amino acid, in two structurally unrelated classes of ten:
+<details class="under-the-hood"><summary>Under the hood: synthetase classes and tRNA identity elements</summary>
 
-| | Class I | Class II |
-|---|---|---|
-| Approaches acceptor stem via | **minor** groove | **major** groove |
-| Attaches amino acid to | 2′-OH of terminal A | 3′-OH (except PheRS) |
-| Usual structure | monomeric | dimeric / tetrameric |
-| Examples | IleRS, ValRS, MetRS, ArgRS | AlaRS, GlyRS, ProRS, HisRS |
+Synthetases fall into two structurally unrelated classes of ten (**Class I** approaches the acceptor stem via the minor groove and attaches to the 2′-OH; **Class II** uses the major groove and 3′-OH). Each enzyme recognises scattered **identity elements** on its target tRNAs (sometimes a single base pair like G3:U70 for alanine — the "second genetic code"), keeping charging errors around ~$10^{-4}$.
 
-It must solve two independent recognition problems. **Recognising the tRNA** works through a handful of **identity elements** scattered over the molecule — sometimes the anticodon, sometimes the acceptor stem, sometimes the discriminator base. A single G3:U70 wobble pair in the acceptor stem suffices to make a tRNA a substrate for AlaRS; transplant it into an unrelated tRNA and AlaRS charges that with alanine. This second layer of specificity is sometimes called the *second genetic code*.
-
-**Recognising the amino acid** is harder, because some differ by one methyl group. Binding-pocket geometry alone gives IleRS about 1-in-150 discrimination against valine — nowhere near enough. The solution is a **double sieve**: a synthetic site excluding anything *larger* than the correct amino acid, then a separate editing site hydrolysing anything *smaller* that slipped through. Two imperfect filters in series give a combined error rate near 10⁻⁴ — exactly the decomposition from [Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md).
-
-> **The ribosome does not know what amino acid it is adding.** It checks codon–anticodon geometry and nothing else. Charge a cysteine-anticodon tRNA with alanine and the ribosome inserts alanine at every cysteine codon, without hesitation and without error signal. Chapeville and colleagues did exactly this in 1962, chemically converting Cys-tRNA<sup>Cys</sup> to Ala-tRNA<sup>Cys</sup> and watching alanine appear at cysteine positions. **The genetic code is enforced by twenty synthetases.** The ribosome enforces only the frame and the pairing.
+</details>
 
 ## 7. The ribosome, and the cycle
 
-Two subunits, mostly RNA by mass, assembling around an mRNA:
+The **ribosome** is a giant two-subunit factory made mostly of **RNA** — and just like the spliceosome, **its catalytic heart is RNA (a ribozyme)**, meaning an RNA machine builds every protein in life!
 
-| | Bacterial (70S) | Eukaryotic cytoplasmic (80S) |
-|---|---|---|
-| Small subunit | 30S: 16S rRNA + ~21 proteins | 40S: 18S rRNA + ~33 proteins |
-| Large subunit | 50S: 23S + 5S rRNA + ~33 proteins | 60S: 28S + 5.8S + 5S rRNA + ~47 proteins |
-| Small subunit's job | bind mRNA, **decode** codon–anticodon | same |
-| Large subunit's job | **peptidyl transferase**, exit tunnel | same |
-
-Three tRNA sites span both subunits: **A** (aminoacyl, incoming), **P** (peptidyl, holding the chain), **E** (exit). When the large subunit's structure was solved in 2000, the catalytic centre turned out to contain no protein at all — the nearest protein side-chain atom is about 18 Å from the bond being formed. The catalyst is 23S rRNA. **The ribosome is a ribozyme**: the machine that builds every protein is not itself made of protein.
+Every tRNA steps through three slots: **A** (Arrive), **P** (holds growing Protein chain), and **E** (Exit):
 
 ```mermaid
 graph LR
-    A["<b>A site</b><br/>aa-tRNA arrives<br/>on EF-Tu·GTP"]
-    D["<b>Decoding</b><br/>16S rRNA checks<br/>codon–anticodon geometry"]
-    P["<b>Peptide bond</b><br/>23S rRNA catalyses;<br/>chain moves P → A"]
-    T["<b>Translocation</b><br/>EF-G·GTP ratchets<br/>the ribosome 3 nt on"]
-    E["<b>E site</b><br/>deacylated tRNA<br/>released"]
+    A["<b>A site</b><br/>charged tRNA arrives"]
+    D["<b>Decode</b><br/>check codon–anticodon match"]
+    P["<b>Peptide bond</b><br/>RNA core links new amino acid"]
+    T["<b>Shift</b><br/>ribosome ratchets forward 3 nt"]
+    E["<b>E site</b><br/>empty tRNA leaves"]
     A --> D --> P --> T --> E --> A
 ```
 
-Decoding is where kinetic proofreading lives: correct pairing triggers GTP hydrolysis on EF-Tu faster than incorrect pairing, and after hydrolysis a second delay gives an incorrect tRNA another chance to dissociate — the same modest binding preference applied twice, either side of an irreversible step. The net is about one misincorporation per 10³–10⁴ codons. Far worse than DNA replication, and entirely acceptable: a bad protein is discarded, a bad genome is inherited.
+When a **STOP** codon enters the A site, no tRNA binds — a **release factor** protein steps in and frees the finished amino-acid chain. Multiple ribosomes usually ride down the same mRNA simultaneously like cars on a train track (**polysomes**), amplifying protein output.
 
-**Initiation** is where the two domains differ most, and where most translational regulation acts:
+**How cells find the right `AUG` start codon** differs sharply between bacteria and humans:
 
-| | Bacteria | Eukaryotes |
+| Feature | Bacteria | Eukaryotes |
 |---|---|---|
-| Finding the start | **Shine–Dalgarno** (consensus AGGAGG, ~8 nt upstream) base-pairs with the 3′ end of 16S rRNA, placing the AUG in the P site | **cap-dependent scanning**: eIF4E binds the 5′ m⁷G cap, the 43S complex loads at the 5′ end and scans until it meets an AUG in good context |
-| Context signal | SD strength and spacing | **Kozak** `gccRccAUGG` — a purine at −3 and a G at +4 do most of the work |
-| Initiator tRNA | tRNA<sup>fMet</sup>, formylated | tRNA<sub>i</sub><sup>Met</sup>, not formylated |
-| Factors | IF1, IF2, IF3 | a dozen-plus eIFs |
-| Polycistronic mRNA? | **Yes** — each cistron has its own SD | **No** — scanning starts at one 5′ end |
+| **Start finder** | Ribosome locks directly onto a **Shine–Dalgarno** motif (`AGGAGG`) ~8 nt before `AUG` | Ribosome loads onto the **5′ cap** and **scans** until it hits an `AUG` in good **Kozak** context (`gccRccAUGG`) |
+| **Multi-gene mRNAs?** | **Yes** (operons — each gene has its own Shine–Dalgarno) | **No** (almost always one gene per mRNA) |
+| **Extra control** | Coupled directly to transcription | Upstream mini-ORFs (`uORFs`) in the 5′ UTR can trap scanning ribosomes and throttle translation |
 
-That last row explains a great deal. Bacterial operons work because a ribosome can initiate internally ([Ch 21](../part-04-gene-regulation/21-bacterial-regulation.md)); eukaryotic mRNAs are functionally monocistronic, which is why alternative splicing rather than operon structure is the eukaryotic route to several products from one locus. Scanning also creates its own control surface: **upstream ORFs** in the 5′ UTR capture scanning ribosomes and throttle the main ORF, and **leaky scanning** past a weak-context AUG yields two N-terminal isoforms from one mRNA.
+<details class="under-the-hood"><summary>Under the hood: ribosome subunits and kinetic proofreading</summary>
 
-**Termination.** No tRNA reads a stop. A release factor — RF1 (UAA, UAG) or RF2 (UAA, UGA) in bacteria, a single eRF1 for all three in eukaryotes — enters the A site shaped like a tRNA, and its presence makes the peptidyl transferase centre transfer the chain to water instead of to an amino acid. Hydrolysis rather than condensation: a protein imitating an RNA in order to make an enzyme do the wrong reaction deliberately.
+- **Subunits:** Bacterial **70S** = 30S (16S rRNA + ~21 proteins, decoding) + 50S (23S/5S rRNA + ~33 proteins, peptide-bond catalysis). Eukaryotic **80S** = 40S (18S rRNA) + 60S (28S/5.8S/5S rRNA).
+- **Fidelity:** Elongation factor **EF-Tu** burns GTP to create a two-stage kinetic proofreading delay during decoding, achieving ~$10^{-3}\text{–}10^{-4}$ errors per codon (far sloppier than DNA copying, and fine because proteins are disposable). **EF-G** burns GTP to ratchet the ribosome 3 nt forward; **RF1/RF2** (bacteria) or **eRF1** (eukaryotes) trigger termination.
 
-**Polysomes.** Initiation is slow relative to elongation, so another ribosome loads as soon as the first clears the start site. A typical mRNA carries many, spaced roughly every 80–100 nucleotides. This is why modest transcript abundance supports large protein output, and why translation is not a simple function of mRNA level. In bacteria, with no nuclear envelope, ribosomes load onto the 5′ end while RNA polymerase is still transcribing the 3′ end — transcription and translation are physically coupled, which is impossible in eukaryotes and is why bacteria can use translation to regulate transcription.
+</details>
 
 ## 8. What mutations do at the codon level
 
-[Ch 16](../part-03-genome-instability/16-mutation.md) and [Ch 55](../part-11-human-and-statistical-genomics/55-clinical-variant-interpretation.md) both stand on this table.
+This table is one of the most-used cheat sheets in genomics, variant calling, and Bio-ML ([Ch 16](../part-03-genome-instability/16-mutation.md), [Ch 55](../part-11-human-and-statistical-genomics/55-clinical-variant-interpretation.md)):
 
-| Class | Change | Usual position | Typical effect |
-|---|---|---|---|
-| **Synonymous** | codon → different codon, same amino acid | 3rd | usually none — but see below |
-| **Missense** | codon → different amino acid | 1st, 2nd | anything from nothing to complete loss of function |
-| **Nonsense** | codon → stop | any | truncated protein, or *no* protein via NMD |
-| **Stop-loss** | stop → sense codon | any | C-terminal extension to the next in-frame stop |
-| **Frameshift** | indel not a multiple of 3 | any | everything downstream is unrelated, and a stop arrives within ~21 codons |
+| Mutation class | What happens to the codon | Typical effect |
+|---|---|---|
+| **Synonymous** | Different codon, *same* amino acid | Usually mild — **but NOT always silent!** (see below) |
+| **Missense** | Different amino acid | Ranges from completely harmless to totally broken, depending mostly on **3D location** (core/active site vs. surface) and chemical change |
+| **Nonsense** | Changes amino acid codon → **STOP** | Destroyed by **NMD** (no protein) if early, or makes a **truncated protein** if near/in the last exon ([Ch 06](06-rna-processing.md)) |
+| **Stop-loss** | Changes STOP → amino acid | Protein keeps growing until the next accidental stop |
+| **Frameshift** | Insertion or deletion **not divisible by 3** | Scrambles every amino acid downstream and typically hits a stop within **~21 codons** (usually severe loss of function) |
 
-**Missense is not one category.** Severity depends on how chemically different the two residues are and where in the fold they sit. The **Grantham distance** captures the first half — a scalar from side-chain composition, polarity and volume. Glu→Lys scores 56 (both charged and similar in size: *conservative*); Glu→Gly scores 98 (charged and bulky becomes tiny and flexible: *radical*). Grantham feeds nearly every variant-effect predictor in [Ch 55](../part-11-human-and-statistical-genomics/55-clinical-variant-interpretation.md), and alone is a weak one — a conservative substitution in an active site beats a radical one on the surface every time.
+Notice how **a 3-bp deletion vs. a 4-bp deletion** behave completely differently: deleting 3 bases removes 1 amino acid while leaving the rest of the protein intact (like cystic fibrosis *CFTR* ΔF508), whereas deleting 4 bases scrambles the entire downstream message!
 
-**Frameshifts are the worst case**, and §2's arithmetic says why: downstream of the indel every codon is read in a new frame, so the protein is not altered but replaced, and the new sequence hits a stop after ~21 codons on average. An indel of 3, 6 or 9 is qualitatively different — whole residues added or removed, frame intact. That is why a 3-bp and a 4-bp deletion at the same position can differ enormously in severity, and why ΔF508 in *CFTR* is a missense-like lesion rather than a truncation.
+**Why "synonymous" does NOT mean "silent"** — four real mechanisms:
+1. **Disrupted splicing:** Changing a coding base near an exon edge can break a splicing enhancer and skip the whole exon (*SMN2* in [Ch 06](06-rna-processing.md)).
+2. **Translation speed & folding:** Rare codons have fewer matching tRNAs and slow the ribosome down, which can alter how the protein folds as it emerges.
+3. **mRNA folding & stability:** Local RNA loops near the start codon can block ribosomes or speed up mRNA decay.
+4. **Overlapping regulatory signals:** Coding DNA can simultaneously host regulatory-protein or microRNA binding sites.
 
-**Nonsense-mediated decay** decides what a premature stop actually does. In eukaryotes, a stop more than ~50–55 nucleotides upstream of the final exon–exon junction marks the transcript as aberrant and it is destroyed — so the allele is a null, not a source of truncated protein. A premature stop in the last exon escapes NMD, makes a truncated protein, and may act as a dominant-negative. Same mutation class, opposite genetic behaviour, decided by position relative to the last junction.
+<details class="under-the-hood"><summary>Under the hood: Grantham distance for missense changes</summary>
 
-**And synonymous is not the same as silent.** Four independent mechanisms:
+**Grantham distance** scores chemical dissimilarity between two amino acids by composition, polarity, and volume (e.g., Glu→Lys = 56, conservative; Glu→Gly = 98, radical). It's a classic feature inside variant-effect predictors, though **3D structural position** (active site or buried core vs. exposed loop) matters far more than amino-acid distance alone.
 
-1. **Splicing.** Exons carry **splicing enhancers and silencers** bound by SR and hnRNP proteins ([Ch 06](06-rna-processing.md)). A synonymous change can destroy one — altering the *transcript*, which protein-level reasoning cannot see. The definitive case: *SMN1* and *SMN2* differ by a synonymous C→T at position +6 of exon 7 (c.840C>T). No amino acid changes; exon 7 is skipped in most transcripts; and the resulting shortfall of functional SMN protein is why *SMN2* cannot rescue spinal muscular atrophy when *SMN1* is deleted. Treat the last ~50 nucleotides of any exon as splicing-relevant regardless of codon consequence.
-2. **Codon usage and tRNA abundance.** Synonymous codons are used unequally, and the bias tracks tRNA gene copy number. Rare codons translate more slowly, and translation speed sets the time available for **co-translational folding** — so an identical protein sequence can fold differently. This is the proposed mechanism for the *ABCB1* c.3435C>T variant and altered drug handling: an influential result whose generality remains debated. It is also why codon-optimising a gene sometimes yields more protein and sometimes more insoluble aggregate.
-3. **mRNA structure and stability.** Synonymous changes alter local base-pairing. Near the 5′ end this matters most — structure occluding the Shine–Dalgarno sequence or start codon suppresses initiation. Codon composition also feeds deadenylation rate, so half-life shifts too.
-4. **Overlapping information.** The same bases carry miRNA target sites, RNA-binding-protein sites, and — in viruses and compact genomes — a second reading frame. Coding sequence is not exclusively code.
+</details>
 
 ---
 
@@ -281,18 +218,17 @@ That last row explains a great deal. Bacterial operons work because a ribosome c
 
 | What people think | What's actually true |
 |---|---|
-| The genetic code is DNA | The code is the *mapping* from 64 codons to amino acids; DNA is the medium. "Cracking the genetic code" meant filling in that table and was finished in 1966. Sequencing the human genome, three decades later, was a different achievement |
-| The ribosome checks that the right amino acid is being added | It cannot. It reads codon–anticodon geometry only. Amino-acid identity is fixed earlier by the synthetase; mischarge a tRNA and the ribosome installs the wrong residue at every occurrence of that codon |
-| Synonymous mutations are silent | They alter splicing, translation speed, co-translational folding, mRNA structure and mRNA half-life. A synonymous change is the entire difference between *SMN1* and *SMN2* |
-| Degenerate means ambiguous | Backwards. One codon has exactly one meaning; several codons share a meaning. The map is many-to-one — it is a function |
-| Missense is moderate, nonsense severe | Position dominates class. A missense change in an active site can be a complete null; a nonsense change in the final exon escapes NMD and may yield a nearly full-length working protein |
-| The code is universal | Near-universal. Mitochondria, some ciliates and some yeasts reassign codons; selenocysteine and pyrrolysine are inserted at recoded stops. Using the standard table on mitochondrial genes produces garbage |
-| The third codon position is unimportant | Unimportant *for the amino acid*. It is where codon usage bias, tRNA-abundance effects, splicing motifs and mRNA structure live — and it is the substrate for every neutrality test in molecular evolution |
-| AUG is "the start codon" | AUG is methionine everywhere it occurs. What makes one AUG a start is context: Shine–Dalgarno in bacteria, Kozak context and being first-encountered-while-scanning in eukaryotes |
+| "The genetic code" means DNA | The code is the **64-codon lookup table** (solved in 1966); DNA is the storage molecule |
+| The ribosome verifies that the right amino acid is attached | It only checks codon–anticodon pairing; 20 **synthetases** enforce which amino acid goes onto each tRNA |
+| Synonymous mutations are always silent | They can break splicing, change translation speed/folding, or alter mRNA stability |
+| "Degenerate" means ambiguous | Never ambiguous: each codon has one exact meaning; multiple codons simply share a meaning |
+| Nonsense is always worse than missense | Position and mechanism dominate: a missense in an active site can destroy a protein, while a late-exon nonsense can leave a mostly intact or toxic protein |
+| The genetic code is 100% universal | Mitochondria and a few microbes reassign codons — always set the right translation table in code |
+| `AUG` always means "start here" | `AUG` is ordinary methionine everywhere; local context (Shine–Dalgarno or 5′-cap Kozak scanning) picks which `AUG` starts translation |
 
 ## Worked example: four mutations in one small gene
 
-Numbering is HGVS coding-DNA numbering, `c.1` = the A of the initiator ATG.
+Start with a short coding sequence (`c.1` = the `A` of the start `ATG`):
 
 ```
 c.    1   4   7  10  13  16  19  22  25  28  31  34
@@ -301,77 +237,63 @@ p.    Met Ala Ser Lys Glu Phe Thr Gly Tyr Leu Lys ***
        1   2   3   4   5   6   7   8   9  10  11
 ```
 
-**(a) c.9C>T — synonymous.** Codon 3 is `AGC` (Ser); c.9 C→T gives `AGT`, still Ser. A third-position **transition** in a two-fold family, which §4 guarantees is synonymous. Notation `p.(Ser3=)`. Before writing it off, check whether it lies in the last ~50 nt of an exon, whether it disrupts a splicing enhancer, and whether it swaps a common codon for a rare one.
-
-**(b) c.13G>A vs c.14A>G — two missense changes in one codon.** Codon 5 is `GAG` (Glu).
-
-- c.13G>A → `AAG` = Lys. `p.Glu5Lys`. Grantham **56**. Both long and charged; a charge reversal, which can matter at a salt bridge but is chemically conservative.
-- c.14A>G → `GGG` = Gly. `p.Glu5Gly`. Grantham **98**. A charged bulky side chain becomes a hydrogen atom, and glycine adds backbone flexibility. Radical.
-
-Same codon, same transition, one position apart — and the second-position change is the more damaging, exactly as §4 predicts. Position 2 is where the code offers neither degeneracy nor chemical cushion.
-
-**(c) c.10A>T — nonsense.** Codon 4 `AAG` (Lys) becomes `TAG` = stop. `p.Lys4Ter`. Three residues instead of eleven — but in a real multi-exon gene the operative question is *where*: more than ~50–55 nt upstream of the last exon–exon junction, NMD destroys the transcript and the allele is a null; in the last exon, a truncated protein is actually made.
-
-**(d) c.10delA — frameshift.** Delete rather than substitute the same base and everything downstream re-frames:
+- **`c.9C>T` (Synonymous):** `AGC` → `AGT` (both Ser; `p.(Ser3=)`). Still worth checking for splicing effects if near an exon edge!
+- **`c.13G>A` vs. `c.14A>G` (Two missense variants in codon 5 `GAG` = Glu):**
+  - Position 1 (`c.13G>A` → `AAG` = **Lys**): stays charged and bulky (milder).
+  - Position 2 (`c.14A>G` → `GGG` = **Gly**): swaps a bulky charged residue for tiny flexible glycine (far more radical — matching §4's rule that position 2 hits hardest).
+- **`c.10A>T` (Nonsense):** `AAG` (Lys) → `TAG` (**STOP**, `p.Lys4Ter`). In a multi-exon gene, whether this yields *no protein* or a *short protein* depends on the 50–55 nt NMD rule ([Ch 06](06-rna-processing.md)).
+- **`c.10delA` (Frameshift):** Deleting one base shifts every downstream codon into garbage until an accidental `TGA` stop arrives 7 codons later (`p.Lys4ArgfsTer7`):
 
 ```
-original   ATG GCT AGC AAG GAG TTC ACC GGA TAC CTG AAG TGA
-           Met Ala Ser Lys Glu Phe Thr Gly Tyr Leu Lys ***
-
-c.10delA   ATG GCT AGC AGG AGT TCA CCG GAT ACC TGA
-           Met Ala Ser Arg Ser Ser Pro Asp Thr ***
-                       └────── new frame, unrelated sequence ──────┘
+original   ATG GCT AGC AAG GAG TTC ACC GGA TAC CTG AAG TGA  → Met Ala Ser Lys Glu Phe ...
+c.10delA   ATG GCT AGC AGG AGT TCA CCG GAT ACC TGA          → Met Ala Ser Arg Ser Ser Pro Asp Thr ***
 ```
 
-Residues 1–3 survive; residue 4 becomes Arg; from there the sequence is unrelated, and a `TGA` — assembled from what used to be the last two bases of codon 10 and the first base of codon 11 — terminates it at the seventh position of the new frame. HGVS: **`p.Lys4ArgfsTer7`** (first changed residue Lys4 → Arg; new stop is 7th counting from there). Six novel codons against an expectation of ~21 is entirely typical: frameshifts terminate quickly, which is why they are usually null alleles and why a frameshift counts as strong evidence of pathogenicity in a loss-of-function gene.
-
-**One nomenclature trap, since it recurs clinically.** Sickle-cell disease is universally called "Glu6Val". HGVS protein numbering counts the initiator methionine as residue 1, so the same variant is `NM_000518.5(HBB):c.20A>T (p.Glu7Val)`; the historical name uses mature-protein numbering, after the initiator Met has been cleaved. One base change, two names — and a database query with the wrong one returns nothing.
+**Watch out for a classic numbering quirk:** Sickle-cell disease is famously called "Glu6Val" (old mature-protein numbering after the starting Met is cleaved off), whereas modern clinical HGVS databases write `p.Glu7Val` (counting Met as 1). Searching a database with the wrong offset returns zero hits!
 
 ## Connections
 
-- **Back to:** [Ch 02](02-dna-structure.md) — base pairing and antiparallel strands, which is what codon–anticodon recognition *is*; [Ch 05](05-transcription.md) — where the mRNA comes from; [Ch 06](06-rna-processing.md) — the cap, the poly(A) tail and the exon junctions NMD reads; [Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md) — why every fidelity number here decomposes into imperfect filters
-- **Forward to:** [Ch 08](08-proteins-and-gene-function.md) — what the polypeptide then does; [Ch 16](../part-03-genome-instability/16-mutation.md) — the mutation spectrum this code is tuned against; [Ch 21](../part-04-gene-regulation/21-bacterial-regulation.md) and [Ch 24](../part-04-gene-regulation/24-rna-based-regulation.md) — regulation at initiation; [Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md) — dN/dS, entirely a consequence of §3 and §4; [Ch 44](../part-09-genomics/44-annotation.md) — ORF finding and translation tables; [Ch 55](../part-11-human-and-statistical-genomics/55-clinical-variant-interpretation.md) — the variant classes of §8, used as evidence
+- **Back to:** [Ch 02](02-dna-structure.md) (antiparallel pairing); [Ch 05](05-transcription.md) & [Ch 06](06-rna-processing.md) (making and splicing mRNA, plus NMD).
+- **Forward to:** [Ch 08](08-proteins-and-gene-function.md) (folding and protein function); [Ch 16](../part-03-genome-instability/16-mutation.md) (mutation classes); [Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md) (`dN/dS` evolutionary tests); [Ch 44](../part-09-genomics/44-annotation.md) (gene finding); [Ch 55](../part-11-human-and-statistical-genomics/55-clinical-variant-interpretation.md) (clinical variant scoring).
 
 ## Check yourself
 
-**1. Why is the third codon position tolerant, and why is that a statement about tRNA rather than about the code?**
+**1. Why are mutations at the 3rd codon position so often synonymous?**
 
 <details><summary>Answer</summary>
 
-The small subunit enforces strict Watson–Crick geometry on anticodon positions 35 and 36 (reading codon positions 2 and 1) but not on position 34, which sits at the end of the anticodon loop and reads codon position 3. Non-canonical pairings tolerated only there — G·U, U·G, and inosine with A, C or U — let one tRNA read two or three codons. Third-position degeneracy in the table is therefore the *downstream consequence* of a physical looseness in the decoding site. It also means ~31 tRNAs suffice for 61 codons.
+Because of **wobble pairing**: the ribosome enforces strict base-pairing on codon positions 1 and 2, while leaving position 3 geometrically loose so one tRNA can recognise multiple codons differing at the 3rd base.
 
 </details>
 
-**2. Transitions are about twice as common as transversions. Show that the code exploits this.**
+**2. You chemically swap the amino acid on a cysteine-reading tRNA so it carries alanine instead. What does the ribosome insert at cysteine codons, and what does that prove?**
 
 <details><summary>Answer</summary>
 
-Every two-fold degenerate family splits its third-position options {U, C} against {A, G} — pyrimidines against purines, exactly the transition partition. So a third-position transition is synonymous in every two-fold family, and trivially so in every four-fold family. The only exceptions are AUA/AUG and UGA/UGG, involving Met and Trp — the two amino acids with one codon each, where no arrangement could have helped. The most frequent mutation class, at the least constrained position, is silent almost by construction. Scored against random codes with realistic error weighting, fewer than one in a million does better (Freeland & Hurst 1998).
+It inserts **alanine** at every cysteine codon! The ribosome only checks codon–anticodon pairing and has no way to see which amino acid sits on the other end of the tRNA — proving that the genetic code is enforced by the 20 **aminoacyl-tRNA synthetases**, not by the ribosome.
 
 </details>
 
-**3. You chemically alter a charged tRNA so that one bearing the cysteine anticodon now carries alanine, and add it to a translation reaction. What comes out, and what does it tell you?**
+**3. Why can bacterial mRNAs carry multiple genes back-to-back (operons), whereas eukaryotic mRNAs almost always carry just one?**
 
 <details><summary>Answer</summary>
 
-Alanine at every cysteine codon — Chapeville's 1962 experiment. The ribosome inspects only codon–anticodon pairing and cannot check which amino acid is on the other end; the two ends of a tRNA are ~70–80 Å apart and functionally uncoupled. Amino-acid identity is therefore set entirely by the aminoacyl-tRNA synthetase at the charging step. The fidelity of the genetic code lives in twenty enzymes, not in the ribosome.
+Bacterial ribosomes bind directly to an internal **Shine–Dalgarno** motif right before each gene's `AUG`, so they can start at several spots along one mRNA. Eukaryotic ribosomes load at the **5′ cap** and scan inward to the first good-context `AUG`, making mRNAs naturally single-gene.
 
 </details>
 
-**4. A patient carries a synonymous variant in the last 30 nucleotides of exon 12 of a 20-exon gene. Why can you not call it benign because the protein is unchanged?**
+**4. A patient has a synonymous mutation near the end of Exon 12 in a 20-exon gene. Why shouldn't you automatically discard it as harmless?**
 
 <details><summary>Answer</summary>
 
-"The protein is unchanged" assumes the *transcript* is unchanged, and near an exon boundary that assumption is weak. The last ~50 nucleotides of an exon are dense with splicing enhancers and with the context the spliceosome uses to define the exon. A synonymous change there can cause exon skipping or activate a cryptic site, which shifts the frame, which creates a premature stop, which triggers NMD and a null allele. *SMN2* is precisely this. The correct next step is a splicing prediction and ideally an RNA assay — not a protein-level argument.
+"Synonymous" only checks the amino-acid table assuming the mRNA is spliced normally. The ends of exons are packed with **splicing enhancers** — a single silent base change there can cause whole-exon skipping (just like *SMN2* in SMA), turning a "silent" variant into a severe disease allele.
 
 </details>
 
-**5. A 4-bp and a 3-bp deletion occur at the same position in a coding exon. Predict the difference, and give the expected length of the abnormal peptide in the first case.**
+**5. Compare a 3-bp deletion vs. a 4-bp deletion at the exact same spot inside a coding exon.**
 
 <details><summary>Answer</summary>
 
-The 3-bp deletion removes one codon and preserves the frame: one residue lost, everything downstream unchanged, severity comparable to a missense change (ΔF508 in *CFTR* is this case). The 4-bp deletion shifts the frame, so every downstream codon is read in a new frame and produces unrelated sequence.
-
-For the length: in the new frame the sequence is effectively random with respect to stops, and 3 of 64 codons are stops, so codons-before-stop is geometric with p = 3/64 and the expected run is 64/3 ≈ 21 codons. The frameshifted protein diverges at the deletion and terminates within roughly 20 residues — and because that stop sits far upstream of the final exon junction, the transcript is usually destroyed by NMD, so the practical result is no protein at all.
+The **3-bp deletion** removes one amino acid while keeping the reading frame intact (everything downstream stays normal). The **4-bp deletion** causes a **frameshift**, scrambling every downstream amino acid and typically hitting an accidental stop codon within ~21 codons (usually triggering NMD and total loss of protein).
 
 </details>

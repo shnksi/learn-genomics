@@ -357,6 +357,33 @@ blockquote {
 }
 blockquote > :last-child { margin-bottom: 0; }
 
+.chapter details.under-the-hood {
+  margin: 1.25rem 0 1.5rem;
+  padding: .7rem 1rem;
+  background: var(--paper-sunk);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font-size: .92em;
+}
+.chapter details.under-the-hood > summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: .86em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  list-style-position: outside;
+  margin-left: 1rem;
+}
+.chapter details.under-the-hood > summary:hover {
+  color: var(--accent-ink);
+}
+.chapter details.under-the-hood[open] > summary {
+  margin-bottom: .75rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.chapter details.under-the-hood > :last-child { margin-bottom: 0; }
+
 code {
   font-family: var(--font-mono); font-size: .86em;
   background: var(--paper-sunk); padding: .12em .35em; border-radius: 4px;

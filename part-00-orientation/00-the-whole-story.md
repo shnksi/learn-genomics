@@ -1,97 +1,71 @@
 # 00 — The whole story
 
-> **Before this:** nothing · **Time:** ~35 min
+> **Before this:** nothing · **Time:** ~20 min
 
-This chapter tells the entire subject at low resolution: how information is stored in a
-cell, how it becomes a working organism, how it passes to the next generation, how it
-changes, and how we read it. Every later chapter is a zoom into one region of this map.
+This chapter tells the entire subject at low resolution: how information is stored in a cell, how it becomes a working organism, how it passes to the next generation, how it changes, and how we read it with computers. Every later chapter zooms into one piece of this map.
 
-Read it once now. Read it again after Part 4 — it will look completely different.
+Read it once now for the big picture. Read it again after Part 4 — it will click on a whole new level.
 
 ## What you'll be able to do
 
-- Given one strand of a duplex, write the other, and say what that single redundancy buys for copying, repair and templated reading
-- Trace information from DNA to a working protein, and explain why the cell reads a disposable copy rather than the protected original
-- Explain why every cell in your body has the same genome but does different things, and name the cell types that genuinely break the rule
-- Compute how many new mutations a child should carry from the per-base rate and the genome size, explain why trio studies report fewer, and distinguish what mutation and what recombination each contribute to variation
-- Distinguish genotype from phenotype, explain why "dominant" says nothing about how common or how strong an allele is, and say why a trait running in a family is not yet evidence that it is genetic
-- Explain what "evolution" means mechanically, in terms of allele frequencies, and classify a described change as the work of one of the four forces
-- Explain why both "98% of the genome is junk" and "it's all functional" are wrong, from the protein-coding fraction and the non-coding gene counts
+- Given one DNA strand, write its complementary strand and explain why two paired strands make copying, repair, and reading possible
+- Trace information from DNA to RNA to a working protein, and explain why cells read disposable RNA copies rather than the master DNA
+- Explain how every cell in your body shares the same genome yet acts completely differently (and note the few real exceptions)
+- Distinguish **mutation** from **recombination** as the two sources of genetic variation
+- Separate **genotype** from **phenotype**, and explain why "dominant" does not mean common, strong, or harmful
+- Define **evolution** as changing allele frequencies and name the four forces that drive it
+- Explain why both "98% of the genome is junk" and "all of it is functional" are wrong
 
 ## The core idea
 
-Life faces an engineering problem: **build a machine complex enough to survive, from
-instructions small enough to copy reliably, and copy them with enough fidelity to preserve
-what works but enough infidelity to keep exploring.**
+Life solves an engineering problem: **build a complex organism from instructions compact enough to copy reliably — accurately enough to keep what works, imperfectly enough to keep evolving.**
 
-Every solution has converged on the same architecture. A long linear molecule stores
-information as a sequence of four chemical letters. That sequence is copied, in full, every
-time a cell divides. Portions of it are transcribed on demand into a working copy, which is
-translated into a protein — a molecular machine that does something. Which portions get read
-depends on the cell's state, which depends on which proteins are already present, which
-depends on which portions have been read. The system is a strange loop: **the instructions
-build the machinery that reads the instructions.**
+Every organism on Earth uses the same basic architecture. A long molecule (**DNA**) stores information as a sequence of four chemical letters. Every time a cell divides, it copies the full sequence. To get work done, the cell copies individual sections into short-lived working messages (**RNA**) and translates them into **proteins** — the molecular machines that actually do things. Which sections get read depends on the cell's current state, which depends on which proteins are already present, which depends on which sections were read earlier.
 
-That loop is the whole subject. Genetics is the study of how information moves through it
-across generations; genomics is what happened when we became able to read the entire
-instruction set at once.
+It is a feedback loop: **the instructions build the machinery that decides which instructions to read next.**
+
+Genetics studies how information flows through this loop across generations. Genomics is what happened when we learned to read the entire instruction set at once — and Biological ML is how we model and predict what that sequence does.
 
 ### A warning about the code analogy
 
-You are going to be tempted — because you program — to think of the genome as source code.
-The analogy is useful and I will use it. But its failures are exactly where the biology
-lives, so let me spoil them now:
+Because you already program, it is natural to picture the genome as source code. The analogy is helpful up to a point, and its breaking points are where the real biology lives:
 
-| The analogy suggests | Reality |
+| The code analogy suggests | Biological reality |
 |---|---|
-| Code is separate from data | No such separation. The same sequence is instruction, binding site, structural element, and raw material for the next mutation |
-| A program has an entry point and runs | No entry point, no clock, no scheduler. Millions of processes proceed concurrently and stochastically, at rates set by chemistry |
-| A blueprint specifies the result | It's closer to a recipe than a blueprint. Nothing in the genome is a picture of a finger. Structure emerges from local rules interacting |
-| Bugs cause crashes | Most changes do nothing at all. A few are catastrophic. Predicting which is a central unsolved problem |
-| You can version and roll back | There is no rollback. Every lineage carries the accumulated consequences of every ancestor's accidents |
+| Code is separate from data | The same DNA sequence acts as instruction, binding target, physical structure, and raw material for future mutations |
+| A program starts at `main()` and runs | No entry point, no clock, no scheduler. Millions of chemical events run in parallel and at random |
+| A blueprint pictures the final result | Closer to a recipe than a blueprint. Nothing in DNA is a drawing of a finger; structure emerges from local rules |
+| Bugs cause crashes | Most DNA changes do nothing. A few are catastrophic. Predicting which is which is a core challenge of Bio-ML |
+| You can version and roll back | No rollback. Every organism inherits the piled-up accidents of all its ancestors |
 
-Hold the analogy loosely and it will help you. Hold it tightly and it will mislead you at
-every important juncture.
+Use the code analogy as a rough scaffold, not a literal spec.
 
 ---
 
 ## 1. The storage medium
 
-DNA is a long polymer. Its backbone is monotonous — the same sugar–phosphate unit repeating
-— and hanging off that backbone is a sequence of four **bases**: adenine, cytosine, guanine,
-thymine, written **A, C, G, T**.
+DNA is a long chain with a repeating backbone and four chemical letters — **bases** — hanging off it: adenine (**A**), cytosine (**C**), guanine (**G**), and thymine (**T**). All the information lives in the *order* of those four letters (2 bits per position).
 
-The information is entirely in the *order* of those bases. Two bits per position.
-
-The molecule is double-stranded, and this is the crucial structural fact: **A always pairs
-with T, and G always pairs with C.** The two strands are therefore not independent — each is
-a complete recipe for reconstructing the other. Written out:
+DNA is **double-stranded**, and the pairing rule is strict: **A always pairs with T, and G always pairs with C.** The two strands carry identical information in mirror form — each one is a complete backup of the other:
 
 ```
 5'-  A  T  G  C  G  T  A  C  -3'      "top" strand
      |  |  |  |  |  |  |  |
-3'-  T  A  C  G  C  A  T  G  -5'      "bottom" strand — complementary, antiparallel
+3'-  T  A  C  G  C  A  T  G  -5'      "bottom" strand — complementary, opposite direction
 ```
 
-Everything else follows from that redundancy. Copying is possible because each strand
-templates the other. Repair is possible because damage to one strand can be corrected by
-reading across. Reading is possible because a machine can open the helix locally and use one
-strand as a template.
+That single redundancy unlocks three essential operations:
+- **Copying:** split the two strands and build a new partner for each.
+- **Repair:** if one strand gets damaged, read across to the intact partner to fix it.
+- **Reading:** unzip a short stretch locally and read one strand as a template.
 
-The `5'` and `3'` labels mark the chemical asymmetry of the backbone: the two ends of a DNA
-strand are chemically different, so a strand has direction, and the two strands run
-**antiparallel**. This is not pedantry — it dictates why replication is messy
-([Ch 04](../part-01-molecular-foundations/04-dna-replication.md)), why sequence is written
-5'→3' by convention, and why a coordinate on the reverse strand needs care.
+Notice the `5'` and `3'` labels at the ends. The two ends of a DNA strand are chemically different, so every strand has a built-in direction (like a one-way street), and the two strands run in **opposite directions (antiparallel)**. By convention, every DNA sequence in papers, databases, and ML datasets is written `5'→3'`.
 
-A human cell contains about **3.1 billion base pairs** per haploid set, and you have two
-sets — one from each parent. At two bits a base that is roughly 750 MB of raw information,
-which is to say: the entire specification of a human being is smaller than a video file, and
-most of it is not specification at all.
+A human genome is about **3.1 billion base pairs** long, and you carry **two copies** — one from each parent (~6.2 billion base pairs total). At 2 bits per base, one copy is only ~750 MB of raw data: smaller than a movie, yet enough to bootstrap a human being.
 
 ## 2. Reading it: the central dogma
 
-Information flows in a canonical direction:
+Information flows in a standard three-step pipeline:
 
 ![End-to-end map of molecular genetics: information flows from DNA storage through regulated transcription and translation into folded proteins, while replication, recombination, and mutation generate the variation acted on by evolution and disease.](../figures/fig-00-whole-story.svg)
 
@@ -102,115 +76,65 @@ graph LR
     DNA -->|replication| DNA
 ```
 
-**Transcription** copies a stretch of DNA into RNA — chemically similar, single-stranded,
-short-lived. This is a working copy, not the master. It can be made in thousands of
-identical units, used, and destroyed, without touching the original. Cheap, disposable
-instances of an expensive, protected source.
+**Transcription** copies a segment of DNA into **RNA** — a chemically similar, single-stranded, short-lived molecule. Think of DNA as the protected read-only master archive, and RNA as cheap, disposable working copies. A cell can print thousands of RNA copies of a gene, use them, and shred them without ever risking the original DNA.
 
-**Translation** reads that RNA in non-overlapping groups of three bases — **codons** — and
-builds a chain of amino acids. There are 64 possible codons and 20 amino acids, so the code
-is redundant: several codons often mean the same amino acid. Three codons mean *stop*. One
-means *start* (and also methionine).
+**Translation** reads an RNA message in non-overlapping three-letter chunks called **codons** and stitches together a chain of **amino acids**. There are $4^3 = 64$ possible codons and 20 amino acids, so the code has built-in redundancy: multiple codons map to the same amino acid. One codon signals *start* (also methionine) and three signal *stop*.
 
-That chain of amino acids folds into a specific three-dimensional shape, and the shape is
-the function. Proteins are the actual machinery of the cell: they catalyse reactions, form
-structures, transport cargo, transmit signals, and — closing the loop — bind DNA to control
-which genes get transcribed next.
+That amino acid chain folds into a specific **3D shape**, and **shape determines function**. Proteins are the cell's workforce: they speed up chemical reactions (enzymes), build structures, transport cargo, pass signals, and — closing the loop — bind DNA to control which genes get read next.
 
-A **gene** is, loosely, a stretch of DNA that gets transcribed into a functional product.
-Loosely, because the definition frays under examination — genes overlap, nest inside one
-another, produce multiple different products, and thousands of them never make protein at
-all. [Chapter 08](../part-01-molecular-foundations/08-proteins-and-gene-function.md) takes
-the definition apart properly.
+Roughly speaking, a **gene** is a stretch of DNA transcribed into a functional product (either a protein or a functional RNA). Real biology blurs the edges — genes can overlap, produce multiple versions of a protein, or make non-coding RNA instead of protein ([Ch 08](../part-01-molecular-foundations/08-proteins-and-gene-function.md)).
 
-"Dogma" is a historical misnomer, and the arrow is not one-way in the way the name implies.
-Retroviruses copy RNA back into DNA. RNA regulates and catalyses. But as a first-order
-description of where information goes, it holds.
+<details class="under-the-hood"><summary>Under the hood: exceptions to the one-way arrow</summary>
+
+"Central dogma" is a misleading historical name — information doesn't *only* go DNA → RNA → protein. Retroviruses (like HIV) copy RNA back into DNA using reverse transcriptase, and many RNAs regulate genes or catalyse reactions themselves without ever becoming proteins. What never happens in cells is translating a protein sequence back into DNA or RNA.
+
+</details>
 
 ## 3. The part everyone underestimates: regulation
 
-Here is the fact that reorganises everything.
+Here is the fact that reframes all of biology:
 
-**Every cell in your body contains the same genome.** A neuron and a liver cell and a skin
-fibroblast all carry the same ~6.2 billion base pairs — two copies of the 3.1-billion-base
-haploid set. They are radically different in shape, behaviour and lifespan — and the
-difference is not in the information they hold. It is in **which parts they read**.
+**Nearly every cell in your body carries the exact same genome.** A brain neuron, a liver cell, and a skin cell all hold the same two copies of ~3.1 billion bases. They look and behave completely differently not because they have different DNA, but because **they read different subsets of it.**
 
-(One deliberate exception, worth knowing early: mature lymphocytes. B and T cells physically
-cut out and rejoin segments of their antibody and T-cell-receptor loci as they develop, so
-each one really does carry a genome that differs from the **germline** — the cell lineage that
-ends up making eggs and sperm, and the only lineage whose changes are passed on — at those
-loci ([Ch 18](../part-03-genome-instability/18-recombination-mechanisms.md)). **Somatic**
-changes, meaning changes in any other lineage, die with the body that carries them; setting
-those aside, lymphocytes are the main programmed rearrangement of the *sequence* itself.
-Other cell types depart from the rule in cruder ways — red blood cells eject their nucleus
-as they mature and end up carrying no genome at all, and liver, heart-muscle and
-platelet-forming cells routinely carry extra whole copies of it.)
+Humans have roughly **20,000 protein-coding genes**. Any given cell type turns on maybe half of them, at vastly different levels, and that active expression profile *is* the cell's identity. Control happens at every stage: whether the DNA is unpacked enough to reach, how often it gets transcribed, how the RNA gets edited, how long the RNA survives, how fast it gets translated, and when the protein gets recycled.
 
-This is where the "blueprint" framing collapses and something more interesting appears. The
-genome is not a description of an organism. It is closer to a vast conditional program in
-which the running state determines which branches execute — and where the state is itself
-the accumulated product of which branches have executed so far.
+Two takeaways that matter constantly in genomics and Bio-ML:
 
-About 20,000 human genes encode proteins
-(19,442 in GENCODE Release 50; [reference/verified-facts.md](../reference/verified-facts.md)). A given cell type expresses
-perhaps half of them, at wildly differing levels, and the specific combination *is* the cell
-type. Control is exerted at every stage: whether the DNA is physically accessible, whether
-transcription initiates, how the RNA is processed, how long it survives, whether it is
-translated, and how long the protein lasts.
+- **Species differences are mostly regulatory.** Human and chimpanzee proteins are nearly identical. Most differences come from *when, where, and how much* those genes are turned on.
+- **Common disease risk is mostly regulatory.** Genetic variants linked to common diseases overwhelmingly sit *outside* protein-coding regions ([Ch 51](../part-11-human-and-statistical-genomics/51-gwas.md)). They usually tweak how much protein gets made rather than breaking the protein itself.
 
-Two consequences worth carrying forward:
+<details class="under-the-hood"><summary>Under the hood: cells that break the "same genome" rule</summary>
 
-- **Most of what distinguishes species is regulatory, not structural.** Human and chimpanzee
-  proteins are nearly identical. The interesting differences are in when and where genes are
-  switched on.
-- **Most disease-associated genetic variation is regulatory.** The variants that turn up in
-  studies of common disease overwhelmingly sit outside protein-coding sequence
-  ([Ch 51](../part-11-human-and-statistical-genomics/51-gwas.md)). They change how much of a
-  protein gets made, not what it looks like.
+A few cell types genuinely differ from the inherited **germline** genome (the egg/sperm lineage — the only one passed to children):
+
+- **B and T immune cells** deliberately cut and rearrange DNA segments in their antibody and receptor genes so each cell recognises a different target ([Ch 18](../part-03-genome-instability/18-recombination-mechanisms.md)).
+- **Somatic mutations** slowly accumulate in non-germline cells throughout life, making every adult a subtle genetic mosaic (and driving cancer when key growth genes are hit).
+- **Mature red blood cells** eject their nucleus completely and carry no nuclear DNA at all; some liver and heart-muscle cells carry extra copies of the whole genome.
+- Exact gene count in GENCODE Release 50: 19,442 protein-coding genes ([verified-facts](../reference/verified-facts.md)).
+
+</details>
 
 ## 4. Packaging: chromosomes
 
-Two metres of DNA has to fit in a nucleus about six micrometres across, remain accessible
-for reading, and be divided accurately when the cell splits. The first step of the solution
-is definite: DNA wraps around protein spools — **nucleosomes** — and that level is seen
-directly inside living cells. Above it, the familiar textbook ladder of ever-thicker coils
-is *not* established; imaging of intact nuclei shows an irregular, locally variable polymer,
-and the large-scale order comes instead from motor proteins that reel DNA into loops and
-from like associating with like. Only as the cell divides is the whole thing compacted into
-the **chromosomes** visible under a microscope — and that too is a nested array of
-motor-made loops rather than a coiled coil
-([Ch 03](../part-01-molecular-foundations/03-genomes-chromosomes-chromatin.md) takes the
-textbook ladder apart).
+Each human cell packs roughly **two metres of DNA** into a nucleus only **six micrometres across** — while keeping genes reachable on demand and untangled enough to divide cleanly.
 
-Humans have **46 chromosomes**: 23 pairs. One member of each pair came from each parent.
-Twenty-two pairs are **autosomes**; the twenty-third pair is the **sex chromosomes**, X and
-Y.
+To manage this, DNA wraps around tiny protein spools called **nucleosomes** (like thread around beads). Above that level, motor proteins pull the strand into organized loops, and active regions cluster separately from quiet regions. When a cell prepares to divide, those loops compact tightly into the X-shaped **chromosomes** visible under a microscope ([Ch 03](../part-01-molecular-foundations/03-genomes-chromosomes-chromatin.md)).
 
-Packaging is not just storage. Compacted DNA is unreadable, so the *state* of the packaging
-is itself a layer of regulation — a way of marking whole regions as available or off-limits,
-and of propagating that decision to daughter cells. That's the substance of **epigenetics**
-([Ch 23](../part-04-gene-regulation/23-chromatin-and-epigenetics.md)), a word that has
-attracted more nonsense than any other in the field.
+Humans have **46 chromosomes** arranged in **23 pairs** — one copy of each pair from your mother, one from your father. Twenty-two pairs are **autosomes** (non-sex chromosomes), and the 23rd pair are the **sex chromosomes** (X and Y).
+
+Crucially, **packaging is also regulation.** Tightly packed DNA is physically unreadable. By chemically tagging the packaging to open or close specific regions — and copying those tags when cells divide — cells remember which genes belong on or off. That extra control layer on top of DNA sequence is **epigenetics** ([Ch 23](../part-04-gene-regulation/23-chromatin-and-epigenetics.md)).
 
 ## 5. Copying and transmitting
 
-Cells divide by **mitosis**: the genome is replicated and one complete copy goes to each
-daughter. Both are genetically identical to the parent cell. This is growth, repair, and
-maintenance.
+Cells divide in two distinct ways:
 
-Making gametes — eggs and sperm — requires something different, because two full genomes
-combining would double the chromosome count each generation. **Meiosis** halves it. A cell
-with 46 chromosomes produces gametes with 23, so that fertilisation restores 46.
+- **Mitosis (exact copy):** The cell copies its full genome and gives one complete set of 46 chromosomes to each daughter cell. This drives normal growth, healing, and tissue upkeep.
+- **Meiosis (halving + shuffling):** Making eggs and sperm (**gametes**) requires cutting the chromosome count in half — from 46 down to 23 — so fertilisation restores 46 instead of doubling every generation.
 
-Meiosis does two things that matter enormously:
+Meiosis generates massive genetic diversity in two steps:
 
-**It shuffles whole chromosomes.** Which member of each pair goes into a given gamete is
-independent for each of the 23 pairs. That alone yields 2²³ ≈ 8.4 million combinations.
-
-**It shuffles within chromosomes.** Paired chromosomes physically exchange segments —
-**recombination**, or crossing over. The chromosome you pass on is a mosaic of the two you
-received.
+1. **Shuffling whole chromosomes:** For each of the 23 pairs, a gamete randomly gets either the maternal or paternal copy ($2^{23} \approx 8.4\text{ million}$ combinations before any mixing).
+2. **Shuffling within chromosomes:** Before separating, paired chromosomes physically swap matching chunks — **recombination** (crossing over). Each chromosome you pass to a child is a patchwork of the two you inherited.
 
 ```
 parental chromosomes         after recombination
@@ -218,112 +142,64 @@ parental chromosomes         after recombination
  ░░░░░░░░░░░░  (from father)   ░░░░▓▓▓▓▓▓░░░░
 ```
 
-Recombination is why genes near each other on a chromosome tend to be inherited together and
-distant ones don't — the basis of **genetic mapping**
-([Ch 14](../part-02-transmission-genetics/14-linkage-and-mapping.md)), and the reason
-association studies work at all a century later
-([Ch 29](../part-05-population-genetics/29-linkage-disequilibrium.md)).
+Because nearby genes rarely get separated by a crossover while distant ones get separated often, recombination lets geneticists map where genes sit ([Ch 14](../part-02-transmission-genetics/14-linkage-and-mapping.md)) and powers modern association studies ([Ch 29](../part-05-population-genetics/29-linkage-disequilibrium.md)).
 
 ## 6. Where variation comes from
 
-Because chromosomes come in pairs, you carry two copies of most genes. The variants are
-**alleles**. Two identical copies makes you **homozygous**; two different ones,
-**heterozygous**.
+Because chromosomes come in pairs, you carry two copies of most genes. Different versions of a sequence at the same spot are called **alleles**. Two matching copies makes you **homozygous**; two different versions makes you **heterozygous**.
 
-Two distinct processes produce new alleles and new combinations of them, doing different jobs.
+Variation comes from two distinct engines:
 
-**Mutation creates new variants.** Replication is astonishingly accurate but not perfect, and
-DNA is chemically damaged constantly. The residual error rate is about **1.1–1.3 × 10⁻⁸ per
-base pair per generation**. Multiply by a 6.2-billion-base diploid genome and the naive
-product is roughly 68–81 new mutations per person that neither parent carried; trio studies
-actually report ~60–70, because short reads cannot call variants across the 10–15% of the
-genome that is too repetitive to read reliably
-([Ch 16](../part-03-genome-instability/16-mutation.md) does the derivation properly). Most
-land in sequence where they do nothing. Mutation is the *only* source of genuinely new alleles, and it is undirected —
-mutations are not more likely to occur because they would be useful.
+- **Mutation creates new variants.** Copying DNA is remarkably accurate, and repair systems fix most chemical damage, yet a tiny error rate remains. Every newborn carries roughly **60–70 brand-new mutations** that neither parent had. Most land in regions where they have no effect. Mutation is undirected (it does not happen *because* it would help) and is the **only source of genuinely new alleles**.
+- **Recombination reshuffles existing variants.** It invents no new alleles, but constantly tries out new combinations — letting a helpful variant break free from a harmful neighbour.
 
-**Recombination reshuffles existing variants.** It creates no new alleles but constantly
-generates new combinations, letting a beneficial variant be separated from a harmful one it
-happened to sit beside.
+In short: **mutation creates the parts; recombination mixes the combinations.**
 
-Together: mutation supplies the raw material, recombination explores the combinations.
+<details class="under-the-hood"><summary>Under the hood: how the 60–70 new mutations number is derived</summary>
+
+The human germline mutation rate is roughly $1.1\text{–}1.3 \times 10^{-8}$ per base pair per generation. Multiplying by a diploid genome of $6.2 \times 10^9$ base pairs predicts ~68–81 new single-base mutations per child. Parent–child sequencing studies (trios) typically report ~60–70 because short-read sequencers cannot reliably map the ~10–15% of the genome that is highly repetitive ([Ch 16](../part-03-genome-instability/16-mutation.md)).
+
+</details>
 
 ## 7. Genotype and phenotype
 
-Your **genotype** is the sequence you carry. Your **phenotype** is what you observably are.
-The relationship between them is the central problem of the field, and it is looser than
-intuition suggests.
+Your **genotype** is the DNA sequence you carry. Your **phenotype** is what we actually observe — eye colour, enzyme activity, height, or disease status. Mapping genotype to phenotype is the central unsolved problem of genetics and Bio-ML.
 
-When one allele's effect masks the other's, it's called **dominant**, and the masked one
-**recessive**. This vocabulary causes more confusion than any other in genetics:
+When you carry two different alleles at a gene and one masks the other's observable effect, the visible one is called **dominant** and the masked one **recessive**.
 
-> **Dominant does not mean common, strong, better, or more likely to be inherited.** It means
-> only that the heterozygote resembles one homozygote rather than falling between them. A
-> dominant allele can be vanishingly rare and severely harmful. Huntington's disease is
-> dominant and rare; the allele for blood group O is recessive and the most common in most
-> populations.
+> **Dominant does not mean common, strong, or better.** It only describes what happens in a heterozygote (carrying two different alleles). A dominant allele can be very rare and deadly (like Huntington's disease), while a recessive allele can be the most common version in the population (like blood group O).
 
-And for most traits the whole framework barely applies. Height, blood pressure, and disease
-risk are influenced by thousands of variants, each shifting the outcome slightly, together
-with environment and chance. These are **quantitative** or **complex** traits
-([Part 6](../part-06-quantitative-genetics/30-quantitative-traits.md)) and they are the
-normal case. Single-gene traits are the exception — they are taught first because they are
-tractable, not because they are typical.
+Just as important: **single-gene traits are the exception.** Height, blood pressure, and common diseases are **complex (quantitative) traits** shaped by thousands of small-effect variants plus environment and chance ([Part 6](../part-06-quantitative-genetics/30-quantitative-traits.md)). Single-gene traits are taught first because they are clean to learn, not because they are typical.
 
 ## 8. Populations, and what evolution actually is
 
-Step back from individuals to a population, and describe it by **allele frequencies**: what
-fraction of all copies of a gene, across everyone, is each variant?
-
-That reframing makes evolution precise and unmysterious:
+Zoom out from individuals to a whole population and count **allele frequencies** — what fraction of all gene copies in the population are each variant. That turns evolution into a concrete, measurable process:
 
 > **Evolution is change in allele frequencies in a population over time.**
 
-Exactly four processes change them ([Ch 27](../part-05-population-genetics/27-the-four-forces.md)):
+Exactly **four forces** change allele frequencies ([Ch 27](../part-05-population-genetics/27-the-four-forces.md)):
 
 | Force | What it does |
 |---|---|
-| **Mutation** | Introduces new alleles. Slow, but the only original source |
-| **Selection** | Variants affecting survival or reproduction change frequency systematically |
-| **Genetic drift** | Random sampling between generations. Frequencies wander. Dominant in small populations |
-| **Migration** | Movement between populations homogenises them |
+| **Mutation** | Creates brand-new alleles (slow, but the only original source) |
+| **Selection** | Variants that help survival or reproduction rise systematically; harmful ones drop |
+| **Genetic drift** | Pure random sampling luck from one generation to the next (strongest in small populations) |
+| **Migration** | Movement of individuals mixes populations and evens out their differences |
 
-Two things worth internalising early. **Selection is not the only force, and often not the
-strongest** — a great deal of molecular evolution is drift acting on variants that don't
-matter ([Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md)).
-And **selection has no foresight**: it cannot preserve a currently-useless variant for later
-usefulness. It has no objective function; it is not optimising anything. It is a bias in a
-sampling process.
+Two intuitions to lock in early: **selection is not the only force** — much of DNA evolution is random drift acting on neutral variants that do not affect survival ([Ch 33](../part-07-molecular-evolution/33-neutral-theory-and-selection-tests.md)). And **selection has no foresight** — it cannot save a useless variant because it might help later. It is simply a statistical bias in who leaves copies behind.
 
 ## 9. Reading genomes: what genomics is
 
-Genetics spent its first century inferring the contents of the genome indirectly — from
-patterns of inheritance, from crosses, from disease running through families. Genomics is
-what happened when we could just look.
+For its first hundred years, genetics had to guess what DNA contained by watching family traits and breeding crosses. **Genomics** is what happened when we could read the sequence directly.
 
-**Sequencing** determines the order of bases in a DNA molecule. It has gone from
-heroic-effort-per-gene to routine-per-genome in about three decades, and the cost has fallen
-faster than semiconductor manufacturing did over the same period. The consequence is a shift
-in the binding constraint: **generating data is no longer the hard part; interpreting it is.**
+**DNA sequencing** reads the order of bases in DNA, and its cost has dropped faster than Moore's Law. Today, **generating data is cheap; interpreting it is the bottleneck.**
 
-Modern platforms make different trade-offs — short reads that are cheap and accurate, long
-reads that resolve repetitive regions, and newer chemistries still being benchmarked
-([Ch 40](../part-09-genomics/40-sequencing-technologies.md)). Every one produces fragments
-that must be reassembled or aligned computationally, which is why genomics is as much a
-computational discipline as a biological one, and why Part 9 will feel like algorithms.
+Every sequencing platform reads DNA in fragments (short and ultra-accurate, or long enough to span tricky repeats) that software aligns or stitches back together ([Ch 40](../part-09-genomics/40-sequencing-technologies.md)). That shift gave us four foundational tools you will work with throughout Bio-ML:
 
-What this bought us:
-
-- **The reference genome** — a standard coordinate system for human sequence, only recently
-  completed end to end, and now being generalised to a **pangenome** that represents many
-  people rather than a composite of a few ([Ch 45](../part-09-genomics/45-reference-genomes-and-pangenomes.md))
-- **Catalogues of variation** — databases recording, across hundreds of thousands of people,
-  how common every observed variant is. This is what makes clinical interpretation possible:
-  a variant seen in thousands of healthy adults is not causing a severe childhood disease
-- **Functional readouts** — sequencing not just DNA but which genes are being expressed, in
-  which cells, with which regions accessible ([Part 10](../part-10-functional-genomics/47-rna-seq.md))
-- **Association studies** — scanning millions of variants across hundreds of thousands of
-  people to find those statistically linked to a trait ([Ch 51](../part-11-human-and-statistical-genomics/51-gwas.md))
+- **Reference genomes and pangenomes** — shared coordinate maps so every lab and model refers to the same genomic positions ([Ch 45](../part-09-genomics/45-reference-genomes-and-pangenomes.md))
+- **Population variant catalogues** — databases of hundreds of thousands of people showing which variants are common (almost certainly harmless for rare childhood disease) vs. rare
+- **Functional genomics assays** — sequencing used as a counter to measure which genes are active, which DNA regions are unpacked, and what individual cells are doing ([Part 10](../part-10-functional-genomics/47-rna-seq.md))
+- **Association studies (GWAS)** — scanning millions of variants across huge cohorts to find statistical links to traits and diseases ([Ch 51](../part-11-human-and-statistical-genomics/51-gwas.md))
 
 ## 10. The map
 
@@ -362,66 +238,39 @@ graph TD
 
 | What people think | What's actually true |
 |---|---|
-| Genes are a blueprint for the organism | Nothing in the genome corresponds to a picture of the result. It's a set of local rules whose interaction produces structure |
-| There's "a gene for" intelligence, height, addiction | Almost all interesting traits involve thousands of variants of tiny individual effect, plus environment. "A gene for X" is nearly always a category error |
-| Dominant alleles are more common or stronger | Dominance describes only the heterozygote's appearance. It says nothing about frequency, severity, or fitness |
-| Most of the genome is useless junk | Only ~2% encodes protein, but much of the rest is regulatory, structural, or transcribed into non-coding RNA. Non-coding RNA genes outnumber coding ones better than 2:1, and about 3:1 once degraded pseudogenes are counted too. How *much* is functional is genuinely contested — but "junk" was always overconfident |
-| Mutations are usually harmful | Most are neutral — they land where sequence doesn't matter much. Harmful ones are a minority; beneficial ones rarer still but not negligible |
-| Evolution improves organisms toward a goal | It's change in allele frequencies. Selection is a sampling bias with no foresight and no objective. Drift changes frequencies with no reference to fitness at all |
-| Identical twins prove genes determine traits | They share a genome and are demonstrably not identical in most traits. Twin studies quantify the gap between genotype and phenotype — they don't close it |
-| Your DNA is fixed and identical in every cell | Cells accumulate somatic mutations throughout life. Your cells are a mosaic. This is central to cancer ([Ch 56](../part-11-human-and-statistical-genomics/56-cancer-genomics.md)) |
+| Genes are a blueprint for the organism | Nothing in DNA is a picture of the result. It is a set of local rules whose interactions build structure |
+| There's "a gene for" intelligence, height, or addiction | Most traits involve thousands of tiny-effect variants plus environment. "A gene for X" is almost always wrong |
+| Dominant alleles are more common or stronger | Dominance only describes the heterozygote's phenotype. It says nothing about frequency, severity, or fitness |
+| Most of the genome is useless junk | Only ~2% codes for protein, but much of the rest regulates genes, forms structures, or makes non-coding RNA. Still, large stretches are degraded repetitive elements — so both "all junk" and "all functional" are wrong |
+| Mutations are usually harmful | Most mutations are neutral because they land where sequence isn't tightly constrained. Harmful ones are a minority |
+| Evolution improves organisms toward a goal | Evolution is just change in allele frequencies. Selection has no foresight, and genetic drift acts purely by chance |
+| Identical twins prove genes determine traits | Twins share a genome yet still differ in many traits — twin studies measure the gap between genotype and phenotype |
+| Your DNA is identical in every cell | Cells accumulate somatic mutations across life, and immune B/T cells intentionally rearrange antibody genes |
 
 ## Worked example: following one gene all the way through
 
-Take *LCT*, the gene encoding lactase — the enzyme that digests lactose. Watch the whole
-subject appear in one example.
+Watch the whole curriculum show up in a single gene: ***LCT***, which encodes **lactase** (the enzyme that digests milk sugar).
 
-**Molecular.** *LCT* sits on chromosome 2. Transcribed into RNA, processed, translated into
-a protein that folds into an enzyme lining the small intestine and cleaving lactose into
-glucose and galactose. (Parts 1.)
+- **Molecular (Part 1):** *LCT* sits on chromosome 2. It is transcribed into RNA and translated into an enzyme lining the small intestine that splits lactose into simple sugars.
+- **Regulatory (Part 4):** Most mammals switch *LCT* off after weaning. Surprisingly, the switch doesn't sit inside *LCT* at all — it sits in a regulatory region ~14,000 bases away, tucked inside a neighbouring gene.
+- **Variation (Part 3):** A single-letter mutation in that distant switch prevents *LCT* from shutting down, letting adults digest milk ("lactase persistence").
+- **Transmission (Part 2):** The persistence variant is dominant — one working "keep on" switch is enough to keep producing lactase.
+- **Population & evolution (Parts 5 & 7):** Lactase persistence rose rapidly in northern Europe and East African pastoralist groups via *different* independent mutations — a textbook case of strong recent natural selection visible directly in genome data.
+- **Genomics (Parts 9–11):** Scientists pinned all of this down by sequencing populations, spotting the statistical association, finding the distant regulatory switch, and testing it experimentally.
 
-**Regulatory.** In most mammals *LCT* is switched off after weaning — the enzyme is useless
-once milk stops. The off-switch is not in the gene at all: it's in a regulatory element
-about 14,000 bases away, inside a *neighbouring* gene. (Part 4, and a good illustration of
-why "the gene" is a slippery unit.)
+One gene touches every layer of the course — and that is the rule, not the exception.
 
-**Variation.** A single-base change in that distant element keeps *LCT* switched on into
-adulthood. Carriers digest milk as adults — "lactase persistence". (Part 3.)
+<details class="under-the-hood"><summary>Under the hood: why lactase persistence rose is still debated</summary>
 
-**Transmission.** The persistence allele behaves as a dominant: one copy suffices, because
-one working switch is enough. (Part 2.)
+Ancient DNA shows the European persistence allele existed by ~4700 BC yet stayed rare for nearly 3,000 years before surging around 2000 BC — long after dairying began. While milk makes the allele useful, researchers (Evershed et al., *Nature* 2022) argue that periods of famine and pathogen exposure — when drinking milk without lactase became life-threatening — may have driven the sharpest selection.
 
-**Population.** It is common in northern Europe and in some East African pastoralist groups,
-rare elsewhere. Different populations independently evolved *different* variants doing the
-same job — convergent evolution, visible in sequence. (Part 5.)
-
-**Selection.** These variants carry among the strongest signals of recent selection in the
-human genome — lactase persistence is the most strongly selected single-gene trait known
-from the last 10,000 years — and the signature is directly readable: the allele sits on a
-long stretch of shared haplotype, because it rose in frequency faster than recombination
-could break the haplotype up. *Why* it rose is less settled than the textbook version
-implies. Ancient DNA finds the European persistence allele already present by ~4700 BC but
-rare for nearly three millennia, reaching appreciable frequency only around 2000 BC — long
-after dairying was widespread. Milk is what makes the allele *matter*, but it does not by
-itself explain the timing; famine and increased pathogen exposure have been proposed as the
-conditions that made lactase non-persistence costly (Evershed et al., *Nature* 608:336,
-2022). Treat it as a very strong selection signal whose driver is still argued over.
-(Parts 5 and 7.)
-
-**Genomics.** All of this was found by sequencing populations, mapping the association,
-noticing the regulatory element was nowhere near the gene, and confirming it functionally.
-(Parts 9–11.)
-
-One gene, and every part of this curriculum is already implicated. That is the normal
-situation.
+</details>
 
 ## Connections
 
-- **Forward to everything.** This chapter is the index. Each later part expands one section
-- The immediate next step is [Ch 01](01-chemistry-and-cell-primer.md), which supplies the
-  chemical and cellular vocabulary assumed above
-- Return here after Part 4. The regulation section in particular reads very differently once
-  you know how it works
+- **Forward to everything:** This chapter is the map; each part expands one section.
+- **Next:** [Ch 01](01-chemistry-and-cell-primer.md) builds the small set of chemistry and cell-biology intuitions you need before diving into DNA.
+- **Revisit after Part 4:** The regulation section will read completely differently once you know how switches and chromatin work.
 
 ## Check yourself
 
@@ -429,20 +278,15 @@ situation.
 
 <details><summary>Answer</summary>
 
-Which genes are expressed, and at what level. Cell identity is a pattern of gene expression,
-maintained by transcription factors, chromatin state, and feedback that makes the pattern
-self-sustaining and heritable through cell division. Same information, different subset read.
+Which genes are turned on, and how strongly. Cell identity is a self-sustaining pattern of gene expression maintained by regulatory proteins and chromatin packaging — same underlying sequence, different subset read.
 
 </details>
 
-**2. Why does a dominant allele not need to be common in the population?**
+**2. Why does a dominant allele not need to be common in a population?**
 
 <details><summary>Answer</summary>
 
-Dominance is a statement about the *phenotype of the heterozygote* — whether Aa resembles AA
-or falls between AA and aa. Frequency is a completely separate matter, set by mutation,
-selection, drift and migration. The two are independent: Huntington's is dominant and rare;
-type O blood is recessive and common.
+Dominance only describes what a heterozygote (carrying two different alleles) looks like. How common an allele is depends on population history — mutation, selection, drift, and migration. Huntington's disease is dominant and rare; type O blood is recessive and very common.
 
 </details>
 
@@ -450,40 +294,22 @@ type O blood is recessive and common.
 
 <details><summary>Answer</summary>
 
-Mutation creates alleles that did not exist — it is the only source of genuinely new
-variation, and it is slow and undirected. Recombination creates no new alleles but
-reshuffles existing ones into new combinations each generation. Mutation supplies the parts;
-recombination explores the arrangements.
+Mutation creates genuinely new alleles (slow and undirected). Recombination creates no new alleles; it reshuffles existing alleles into new combinations each generation. Mutation supplies new parts; recombination tests new combinations.
 
 </details>
 
-**4. A trait runs strongly in a family. Why doesn't that establish it's genetic?**
+**4. A trait runs strongly in a family. Why doesn't that prove it's genetic?**
 
 <details><summary>Answer</summary>
 
-Families share environment, diet, language, income and habits as well as alleles. Clustering
-is consistent with genetic causation but doesn't demonstrate it. Separating the two requires
-designs that break the confound — adoption studies, twin comparisons, within-family
-association tests. This is exactly what [Part 6](../part-06-quantitative-genetics/30-quantitative-traits.md) is for.
+Families also share diet, environment, income, habits, and exposures. Family clustering is consistent with genetics, not proof of it — separating genes from shared environment requires controlled designs ([Part 6](../part-06-quantitative-genetics/30-quantitative-traits.md)).
 
 </details>
 
-**5. Roughly 2% of the human genome encodes protein. Why is "the other 98% is junk" wrong — and why is "it's all functional" also wrong?**
+**5. Only ~2% of the human genome codes for protein. Why are both "the other 98% is junk" and "it's all functional" wrong?**
 
 <details><summary>Answer</summary>
 
-"Junk" is wrong because much of the non-coding fraction does identifiable work: regulatory
-elements controlling expression, structural regions like centromeres and telomeres, and
-~43,500 transcribed non-coding RNA genes (35,885 long plus 7,608 small) — more than twice
-the protein-coding count. Count the 14,702 pseudogenes as well and non-coding annotations
-outnumber coding ones about 3:1, but pseudogenes are the weakest part of that case: most are
-degraded and barely transcribed.
-
-"All functional" is wrong because roughly 46% of the genome is transposable-element derived,
-most of it degraded and inert, and because being transcribed or bound is not the same as
-doing something useful. The honest position is that the functional fraction is somewhere
-between the two, still contested, and depends heavily on what you mean by "functional" —
-which is itself the argument. [Ch 39](../part-09-genomics/39-genome-landscapes.md) takes
-this apart.
+"All junk" is wrong because the non-coding 98% contains critical gene-regulation switches, structural chromosome regions, and tens of thousands of non-coding RNA genes. "All functional" is wrong because nearly half the genome consists of repetitive mobile-element remnants that are mostly inactive, and mere transcription doesn't prove biological function ([Ch 39](../part-09-genomics/39-genome-landscapes.md)).
 
 </details>

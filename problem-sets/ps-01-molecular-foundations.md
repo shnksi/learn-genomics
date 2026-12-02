@@ -2,243 +2,106 @@
 
 Covers [Ch 02–08](../part-01-molecular-foundations/02-dna-structure.md).
 
-**Attempt each problem before opening the solution.** Reading a worked solution produces a
-strong and completely false sense of understanding. If you are stuck, re-read the chapter's
-worked example rather than revealing the answer.
+**Think through each problem conceptually before opening the solution.** You don't need to grind tedious hand-arithmetic that a script would do — focus on setting up the right biological reasoning, spotting common data traps, and building intuition.
 
-Problems are roughly in order of difficulty. ★ marks ones worth returning to.
+★ marks problems worth revisiting.
 
 ---
 
 ## 1. Strands and direction
 
-You are given the sequence `5'-ATGCGTACGGATTAGCC-3'`.
+You are given the DNA sequence `5'-ATGCGTACGGATTAGCC-3'`.
 
-**(a)** Write its complementary strand, correctly labelled with 5′ and 3′ ends.
-**(b)** Write the reverse complement in the conventional 5′→3′ orientation.
-**(c)** Compute the GC content.
-**(d)** A colleague sends you this sequence in a file with no strand annotation and asks which
-strand of the chromosome it came from. What do you tell them?
+**(a)** Write its complementary strand with `5′` and `3′` ends labelled.
+**(b)** Write the **reverse complement** in standard `5′→3′` order.
+**(c)** A colleague emails you this sequence with no strand annotation and asks which strand of the chromosome it came from. What do you tell them?
 
 <details><summary>Solution</summary>
 
-**(a)** Pair each base and note the strands are antiparallel:
+**(a)** Pair A↔T and C↔G in the opposite (antiparallel) direction:
 
 ```
 5'- A T G C G T A C G G A T T A G C C -3'
 3'- T A C G C A T G C C T A A T C G G -5'
 ```
 
-**(b)** Reverse the complement so it reads 5′→3′: `5'-GGCTAATCCGTACGCAT-3'`
+**(b)** Flip it so it reads `5′→3′`: **`5'-GGCTAATCCGTACGCAT-3'`** (check: reverse-complementing twice always returns the original).
 
-A useful check: the reverse complement of the reverse complement returns the original.
-
-**(c)** Count G and C: positions 3, 4, 5, 8, 9, 10, 15, 16, 17 — nine of seventeen.
-
-GC = 9/17 = **52.9%**
-
-**(d)** You cannot tell, and neither can they. A double-stranded DNA molecule has two strands,
-and either can be written down; "the sequence" is meaningless without a reference coordinate
-and a strand. This is exactly why FASTA of a genomic region is ambiguous unless you know the
-assembly and orientation, and why annotation formats such as GFF carry an explicit strand
-column ([Ch 41](../part-09-genomics/41-data-formats.md)).
-
-The deeper point: strandedness is a property of the *annotation*, not of the molecule.
+**(c)** Nobody can tell without the reference genome build, coordinate, and strand label. A double helix has two strands, and either can be printed `5′→3′` — which is why annotation files (GFF/BED) always carry an explicit strand column ([Ch 41](../part-09-genomics/41-data-formats.md)).
 
 </details>
 
 ---
 
-## 2. Melting behaviour
+## 2. Melting, stacking, and GC bias
 
-Two DNA duplexes of identical length, 60 bp:
+Two 60-bp DNA duplexes have different base compositions: Duplex **A** is 30% GC, Duplex **B** is 70% GC. Meanwhile, Duplex **C** has the exact same counts of A, C, G, and T as Duplex **B**, just scrambled in a different order.
 
-- Duplex **A**: 30% GC
-- Duplex **B**: 70% GC
-
-**(a)** Which has the higher melting temperature, and why?
-**(b)** Give *two* distinct physical reasons, not one.
-**(c)** You need to design PCR primers for a GC-rich promoter region. What problem does this
-create and how would you address it?
+**(a)** Between **A** and **B**, which melts at a higher temperature — and why is "G–C has three hydrogen bonds" only half the story?
+**(b)** Why can **B** and **C** melt several degrees apart even though they have identical base counts?
+**(c)** What practical problem do very GC-rich regions (like many human promoters) cause in PCR and short-read sequencing?
 
 <details><summary>Solution</summary>
 
-**(a)** Duplex B, the GC-rich one.
+**(a)** **Duplex B (70% GC)** melts higher. While G–C pairs do have three hydrogen bonds vs. two for A–T, pulling strands apart in water simply replaces base-to-base H-bonds with H-bonds to water. Most duplex stability comes from **base stacking** (face-to-face packing of adjacent flat bases), and G/C stack more tightly than A/T. Pairing gives specificity; stacking gives stability ([Ch 02](../part-01-molecular-foundations/02-dna-structure.md)).
 
-**(b)** Two reasons, and most students give only the first:
+**(b)** Because stacking happens between **adjacent base pairs**, changing the letter order changes the neighbouring stacks — which is why primer-design libraries use nearest-neighbour models instead of simple GC%.
 
-1. **Hydrogen bonding.** G–C pairs form three hydrogen bonds, A–T only two, so more energy is
-   needed to separate the strands.
-2. **Base stacking.** GC-containing steps have more favourable stacking interactions than
-   AT-containing ones. This contributes *more* to duplex stability than the hydrogen-bond
-   difference does — a point [Ch 02](../part-01-molecular-foundations/02-dna-structure.md)
-   makes and which is routinely omitted.
-
-The common answer "because G–C has three hydrogen bonds" is correct but incomplete, and it
-propagates the misconception that pairing dominates stability. It doesn't; stacking does.
-
-**(c)** GC-rich templates resist denaturation, so the strands do not separate cleanly at
-standard cycling temperatures, and they also form stable secondary structures (hairpins,
-G-quadruplexes) that block polymerase progression. Practical responses: raise the denaturation
-temperature, add a co-solvent such as DMSO or betaine to destabilise secondary structure, use
-a polymerase and buffer formulated for GC-rich templates, and design primers to avoid
-self-complementarity. This is also why GC-extreme regions are systematically under-covered in
-sequencing libraries that involve amplification ([Ch 40](../part-09-genomics/40-sequencing-technologies.md)).
+**(c)** Very GC-rich DNA resists unwinding cleanly and easily folds into local hairpins or G-quadruplexes, causing amplification bias and **coverage dropouts** right over important gene promoters ([Ch 40](../part-09-genomics/40-sequencing-technologies.md)).
 
 </details>
 
 ---
 
-## 3. Replication arithmetic ★
+## 3. Parallel replication origins ★
 
-The human genome is approximately 3.1 × 10⁹ bp per haploid set. Human replication forks move
-at roughly 2 kb per minute, and S phase lasts about 8 hours.
+Human cells copy ~6.2 billion base pairs during an ~8-hour S phase, even though individual replication forks move only ~1.5–2 kb per minute.
 
-**(a)** If replication proceeded from a single bidirectional origin, how long would copying one
-copy of the genome take?
-**(b)** Given that S phase is ~8 hours, estimate the minimum number of origins required.
-**(c)** Explain why the actual number of origins used is far larger than your estimate.
+**(a)** Conceptually, why is starting at one end of each chromosome impossible, and how do cells solve it?
+**(b)** Human cells license 10–20× more origins than they actually fire in a normal cell cycle. Why keep all those "dormant" spare origins around?
+**(c)** Why can you write a quick script to locate *E. coli*'s replication origin from sequence alone, but **not** human replication origins?
 
 <details><summary>Solution</summary>
 
-**(a)** A single bidirectional origin has two forks moving in opposite directions, so together
-they cover 2 × 2 kb = 4 kb per minute.
+**(a)** Copying chromosome 1 (~249 Mb) from a single origin would take nearly **two months** instead of hours. Cells solve this with **massive parallelism**, firing **30,000–50,000 origins** simultaneously, each sending two forks outward in opposite directions.
 
-Time = 3.1 × 10⁹ bp ÷ 4 × 10³ bp/min = 7.75 × 10⁵ minutes
+**(b)** **Backup resilience.** Forks routinely stall at DNA damage, tight repeats, or transcription collisions. Having dormant origins parked nearby lets a neighbouring origin wake up and rescue an unreplicated gap so S phase still finishes safely.
 
-= 7.75 × 10⁵ ÷ 60 ≈ **12,900 hours ≈ 538 days**
-
-Roughly a year and a half to copy one genome. This is the calculation that makes the necessity
-of multiple origins vivid.
-
-**(b)** With 8 hours = 480 minutes available, each bidirectional origin can cover:
-
-480 min × 4 kb/min = 1,920 kb ≈ 1.92 Mb
-
-Minimum origins = 3.1 × 10⁹ ÷ 1.92 × 10⁶ ≈ **1,615 origins**
-
-**(c)** Several reasons, and they compound:
-
-- **Origins are not evenly spaced or uniformly efficient.** Licensing is stochastic; a given
-  licensed origin fires in only a fraction of cell cycles. To guarantee coverage everywhere,
-  the cell must license far more origins than the minimum.
-- **Forks stall and collapse.** Replication runs into damage, transcription complexes, and
-  hard-to-replicate structures. Dormant origins provide backup — if a fork dies, a nearby
-  origin can fire and rescue the region. A system with exactly the minimum number of origins
-  would fail whenever any fork failed.
-- **Timing is programmed.** Replication is not uniform in time; euchromatin replicates early
-  and heterochromatin late, which requires more origins than a uniform schedule would.
-
-Estimates for licensed origins in a human cell run to tens of thousands, with a smaller
-subset firing in any given cycle. The redundancy is the point: this is a system engineered for
-robustness against fork failure, not for minimal resource use.
+**(c)** *E. coli* uses a single sequence-defined origin (`oriC`), whereas **human origins have no consensus DNA motif** — they are picked probabilistically by open chromatin context and local structure ([Ch 04](../part-01-molecular-foundations/04-dna-replication.md)).
 
 </details>
 
 ---
 
-## 4. Okazaki fragments
+## 4. Leading vs. lagging strands
 
-Consider a single replication bubble with two bidirectional forks that together replicate
-120 kb of DNA. Human Okazaki fragments are roughly 150 nucleotides.
+A colleague says: *"Because the two DNA strands run in opposite directions, the leading strand is built `5′→3′` and the lagging strand is built `3′→5′`."*
 
-**(a)** How much of the 120 kb is synthesised discontinuously?
-**(b)** Approximately how many Okazaki fragments are produced?
-**(c)** How many ligation events are needed?
+**(a)** Correct that misconception clearly.
+**(b)** Why must every Okazaki fragment start with a short RNA primer, and why is it helpful that the starter is RNA rather than DNA?
 
 <details><summary>Solution</summary>
 
-**(a)** At each fork one strand is leading and one is lagging. Both parental strands are
-copied, so across the whole bubble exactly **half** the newly synthesised DNA is made
-discontinuously: **60 kb**.
+**(a)** **No DNA polymerase ever builds `3′→5′`.** Both strands are built strictly `5′→3′`. At a moving fork, the leading strand grows continuously toward the fork, while the lagging strand grows *away* from the fork in short `5′→3′` **Okazaki fragments** (~150 bp in humans) that are stitched together by ligase.
 
-The symmetry is worth pausing on. It is a direct consequence of antiparallel strands plus a
-polymerase that only works 5′→3′; there is no way to arrange it otherwise.
-
-**(b)** 60,000 nt ÷ 150 nt per fragment = **400 Okazaki fragments**
-
-**(c)** Each fragment must be joined to the one behind it. For 400 fragments in a bubble, the
-number of joins is 400 minus the number of fragment runs that terminate at a bubble end. With
-two lagging strands (one per fork), you have two runs of ~200 fragments each, needing ~199
-joins apiece, so **approximately 398 ligation events** — and in practice the final fragments
-are joined to the neighbouring replicon rather than left free.
-
-The order-of-magnitude answer, ~400, is the one that matters. The point of the calculation is
-that lagging-strand synthesis imposes an enormous number of priming, primer-removal, gap-fill
-and ligation events, every one of which is an opportunity for error — which is why the lagging
-strand carries a slightly different mutational signature from the leading strand.
+**(b)** DNA polymerases can only extend an existing `3′` end; **primase** (an RNA polymerase) starts from scratch by laying a short RNA primer. Making the sloppy first ~10 bases out of RNA marks them as "temporary foreign material" so cleanup enzymes reliably cut them out and replace them with proofread DNA.
 
 </details>
 
 ---
 
-## 5. Fidelity as a product ★
+## 5. Fidelity as stacked filters ★
 
-DNA replication fidelity is achieved by three mechanisms acting in series:
+DNA replication achieves ~1 mistake in $10^{10}$ bases per copy by running three imperfect steps in series: base selection (~1 in $10^5$), proofreading (~100× better → ~$10^{-7}$), and mismatch repair (~1,000× better → ~$10^{-10}$).
 
-| Mechanism | Error rate after this step |
-|---|---|
-| Polymerase base selection | ~1 in 10⁵ |
-| 3′→5′ proofreading exonuclease | ~1 in 10⁷ |
-| Mismatch repair | ~1 in 10¹⁰ |
-
-**(a)** By what factor does each successive mechanism improve fidelity?
-**(b)** How many replication errors would you expect per diploid genome (6.2 × 10⁹ bp) copied?
-**(c)** A tumour has lost mismatch repair function. Estimate the resulting error rate per
-genome replication, and name the diagnostic signature this produces.
-**(d)** ★ The germline mutation rate is ~1.2 × 10⁻⁸ per bp per generation. Why is it *not* a
-contradiction that this is a hundred times worse than the per-replication fidelity above?
+**(a)** A tumour loses mismatch repair (MMR). Roughly how much worse does its copying error rate get, and what genomic signature shows up?
+**(b)** ★ The human germline mutation rate is ~$1.2 \times 10^{-8}$ per base **per generation** — about 100× higher than the ~$10^{-10}$ per-copy figure above. Why is that *not* a contradiction?
 
 <details><summary>Solution</summary>
 
-**(a)** Roughly **100-fold** from proofreading and **1,000-fold** from mismatch repair:
+**(a)** Losing MMR removes an entire **~1,000× filter**, creating a **hypermutator** tumour (seen in Lynch syndrome). Its hallmark is **microsatellite instability (MSI)** — polymerase slippage errors at short tandem repeats go uncorrected, creating an important clinical biomarker predicting response to cancer immunotherapy ([Ch 56](../part-11-human-and-statistical-genomics/56-cancer-genomics.md)).
 
-- Base selection alone: 10⁻⁵
-- Proofreading: 10⁻⁵ → 10⁻⁷, a 10²-fold improvement
-- Mismatch repair: 10⁻⁷ → 10⁻¹⁰, a further 10³-fold
-
-No individual mechanism is remotely accurate. The final fidelity is the *product* of three
-mediocre filters — the general shape of every fidelity number in biology
-([Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md)).
-
-**(b)** 6.2 × 10⁹ bp × 10⁻¹⁰ errors/bp = **~0.6 errors per diploid genome replication**
-
-Fewer than one substitution per complete duplication of the genome. Worth pausing on: copying
-6.2 billion characters and expecting to get all but roughly half of one right.
-
-**(c)** Losing mismatch repair removes the last 1,000-fold filter, so the error rate returns to
-approximately **10⁻⁷ per bp**:
-
-6.2 × 10⁹ × 10⁻⁷ = **~620 errors per genome replication**
-
-A thousandfold increase, compounding at every division — a **hypermutator** phenotype.
-
-**(d)** Because they are **different units measuring different things**, and this is the most
-common unit error in the whole subject.
-
-- 10⁻¹⁰ is per base **per replication** — one cell division.
-- 1.2 × 10⁻⁸ is per base **per generation** — the whole path from zygote to gamete.
-
-A generation is not one replication. The male germline undergoes a few hundred divisions
-between zygote and sperm, so replication errors alone accumulate to roughly
-10⁻¹⁰ × 300 ≈ 3 × 10⁻⁸ per generation — the same order as the measured rate.
-
-Note the direction of the disagreement: the estimate **overshoots** the measurement by a factor
-of two or three. That is the expected failure mode, because 10⁻¹⁰ is an order-of-magnitude
-bound rather than a measured constant. And pushing the other way, a substantial share of
-germline mutation is not replicative at all — it comes from unrepaired chemical damage such as
-deamination and depurination ([Ch 16](../part-03-genome-instability/16-mutation.md)), which no
-amount of polymerase fidelity would prevent.
-
-Agreement within a small factor is all this calculation is entitled to claim. Quoting the two
-numbers as though they were comparable is not.
-
-The diagnostic signature is **microsatellite instability**. Mismatch repair is what corrects
-the strand-slippage errors that polymerase makes at short tandem repeats, so without it,
-microsatellite tract lengths become unstable and vary between cells. MSI is used clinically to
-identify Lynch syndrome and, importantly, as a biomarker predicting response to immune
-checkpoint inhibitors — because a hypermutated tumour generates many neoantigens
-([Ch 56](../part-11-human-and-statistical-genomics/56-cancer-genomics.md)).
+**(b)** **Different denominators!** $10^{-10}$ is per **single cell division**; $1.2 \times 10^{-8}$ is per **human generation**, which stacks dozens to hundreds of germline cell divisions on top of one another *plus* spontaneous chemical DNA damage that happens between divisions ([Ch 01 §5](../part-00-orientation/01-chemistry-and-cell-primer.md), [Ch 16](../part-03-genome-instability/16-mutation.md)).
 
 </details>
 
@@ -246,47 +109,24 @@ checkpoint inhibitors — because a hypermutated tumour generates many neoantige
 
 ## 6. Transcription and strand conventions
 
-A gene is annotated on the **reverse strand**. The forward-strand genomic sequence across the
-first part of its coding region reads:
+A human gene is annotated on the **reverse (`−`) strand**. The forward (`+`) reference sequence across the start of its coding region reads:
 
 ```
-5'-...GGCATCGATTACGCAT...-3'   (forward strand, GRCh38)
+5'-GGCATCGATTACGCAT-3'   (forward reference strand, GRCh38)
 ```
 
-**(a)** Which strand serves as the template for transcription?
-**(b)** Write the mRNA sequence produced from this region.
-**(c)** Explain why the mRNA sequence matches one genomic strand exactly, apart from one
-substitution.
+**(a)** Which strand does RNA polymerase physically read as its template?
+**(b)** Write the `5′→3′` mRNA sequence produced from this stretch.
+**(c)** Why does forgetting the strand field in a GFF/VCF file break variant-effect predictions?
 
 <details><summary>Solution</summary>
 
-**(a)** The gene is on the reverse strand, meaning the reverse strand is the **coding (sense)
-strand** — the one whose sequence matches the mRNA. Therefore the **forward strand shown here
-is the template**, and RNA polymerase reads it 3′→5′.
+**(a)** Because the gene is on the `−` strand, the `−` strand is the **coding strand** (matching the mRNA), so the **`+` reference strand shown here is the template** read by RNA polymerase.
 
-This is the single most confusing naming convention in molecular biology, so state it
-carefully: the *template* strand is the one read by polymerase; the *coding* strand is the one
-whose sequence the mRNA reproduces. They are the two strands of the same duplex.
+**(b)** Take the **reverse complement** of `5'-GGCATCGATTACGCAT-3'` → `5'-ATGCGTAATCGATGCC-3'`, and replace `T` with `U`:
+**`5'-AUGCGUAAUCGAUGCC-3'`** (notice it starts cleanly with an `AUG` start codon!).
 
-**(b)** The mRNA is the reverse complement of the shown forward-strand sequence, with U
-replacing T.
-
-Forward strand (template): `5'-GGCATCGATTACGCAT-3'`
-
-Reverse complement: `5'-ATGCGTAATCGATGCC-3'`
-
-As RNA: **`5'-AUGCGUAAUCGAUGCC-3'`**
-
-Note it begins with AUG, which is consistent with this being the start of a coding region.
-
-**(c)** Because the mRNA is synthesised by complementary base pairing against the template
-strand, and the coding strand is *also* complementary to the template strand. Two sequences
-complementary to the same third sequence are identical to each other. The only difference is
-chemical: RNA uses uracil where DNA uses thymine.
-
-This is why a genome browser can display "the sequence" of a gene without ambiguity once
-strand is specified — and why forgetting the strand produces a reverse-complemented,
-biologically meaningless answer.
+**(c)** For a `−`-strand gene, transcription runs right-to-left on the opposite bases. Ignoring the strand column feeds the wrong letters and wrong reading direction into codon translation and motif models ([Ch 05](../part-01-molecular-foundations/05-transcription.md)).
 
 </details>
 
@@ -294,45 +134,21 @@ biologically meaningless answer.
 
 ## 7. Reading frames
 
-Given the mRNA: `5'-AAAUGCCCGGGUAAUGCUAA-3'`
+Given the short mRNA: `5'-AAAUGCCCGGGUAAUGCUAA-3'`
 
-**(a)** Identify all three reading frames and translate each until a stop codon.
-**(b)** Which frame is most likely the biologically used one, and why?
-**(c)** What is the peptide product?
+**(a)** Translate all three forward reading frames until a stop codon (referring to the codon table in [Ch 07](../part-01-molecular-foundations/07-genetic-code-and-translation.md)).
+**(b)** Which frame contains a clean start-to-stop open reading frame, and what peptide does it produce?
 
 <details><summary>Solution</summary>
 
-**(a)** Write the sequence and split it three ways:
-
+**(a)**
 ```
-seq:      A A A U G C C C G G G U A A U G C U A A
-
-frame 1:  AAA UGC CCG GGU AAU GCU AA
-          Lys Cys Pro Gly Asn Ala ...        (no stop reached)
-
-frame 2:  AAU GCC CGG GUA AUG CUA A
-          Asn Ala Arg Val Met Leu ...        (no stop reached)
-
-frame 3:  AUG CCC GGG UAA UGC UAA
-          Met Pro Gly STOP                   (stop at position 10-12)
+frame 1:  AAA UGC CCG GGU AAU GCU AA  → Lys-Cys-Pro-Gly-Asn-Ala ...
+frame 2:  AAU GCC CGG GUA AUG CUA A   → Asn-Ala-Arg-Val-Met-Leu ...
+frame 3:  AUG CCC GGG UAA UGC UAA     → Met-Pro-Gly-STOP
 ```
 
-**(b)** **Frame 3.** It is the only frame that begins with an AUG start codon and terminates at
-an in-frame stop codon — a complete open reading frame. Frames 1 and 2 simply run off the end
-of the fragment without either feature.
-
-Translation initiates at an AUG, and in eukaryotes the ribosome scans from the 5′ cap to find
-the first suitable one ([Ch 07](../part-01-molecular-foundations/07-genetic-code-and-translation.md)).
-The AUG here is at position 3.
-
-**(c)** **Met–Pro–Gly**, then termination at UAA.
-
-A tripeptide, which is biologically implausible as a real protein — but the exercise is about
-frame identification, and the notable feature is the second AUG downstream of the stop. This
-illustrates why naive ORF-finding is nearly useless in eukaryotic genomic DNA: there are AUGs
-and stops everywhere by chance, and distinguishing a real coding sequence requires splice
-signals, codon-usage statistics, and ideally direct transcript evidence
-([Ch 44](../part-09-genomics/44-annotation.md)).
+**(b)** **Frame 3** starts at `AUG` and stops cleanly at `UAA`, producing **Met–Pro–Gly**. (Note also the second `AUG` after the stop — showing why real eukaryotic gene finding needs splice signals and sequence context, not just hunting for `AUG`s; [Ch 44](../part-09-genomics/44-annotation.md).)
 
 </details>
 
@@ -340,19 +156,7 @@ signals, codon-usage statistics, and ideally direct transcript evidence
 
 ## 8. Mutation consequences
 
-The wild-type coding sequence begins: `5'-AUG GCA UUU CGA GGU UCA UAA-3'`
-
-For each mutation, give the consequence and its classification.
-
-**(a)** The 6th base A → G
-**(b)** The 7th base U → A
-**(c)** The 10th base C → U
-**(d)** Deletion of the 8th base
-**(e)** ★ The 9th base U → C
-
-<details><summary>Solution</summary>
-
-Wild-type, numbered:
+Start with a wild-type coding sequence:
 
 ```
 pos:   1 2 3   4 5 6   7 8 9   10 11 12   13 14 15   16 17 18   19 20 21
@@ -360,134 +164,58 @@ pos:   1 2 3   4 5 6   7 8 9   10 11 12   13 14 15   16 17 18   19 20 21
        Met     Ala     Phe     Arg        Gly        Ser        STOP
 ```
 
-**(a)** Position 6, A→G: codon 2 `GCA` → `GCG`. Both encode **Ala**.
-**Synonymous (silent) at the protein level.** But note the caveat: synonymous is not
-necessarily consequence-free. It can alter codon usage and translation rate, mRNA secondary
-structure, or splicing regulatory elements. Deep-intronic and synonymous variants disrupting
-splicing are a genuinely under-recognised disease class
-([Ch 06](../part-01-molecular-foundations/06-rna-processing.md)).
+Classify each mutation and give its practical caveat:
+**(a)** Base 6: `A → G` (`GCA → GCG`)
+**(b)** Base 7: `U → A` (`UUU → AUU`)
+**(c)** Base 10: `C → U` (`CGA → UGA`)
+**(d)** Delete base 8 (`U`)
 
-**(b)** Position 7, U→A: codon 3 `UUU` → `AUU`. Phe → **Ile**.
-**Missense.** Both are hydrophobic residues of broadly similar character, so this is a
-relatively **conservative** substitution — less likely to be damaging than a change altering
-charge or size dramatically, though this depends entirely on structural context.
+<details><summary>Solution</summary>
 
-**(c)** Position 10, C→U: codon 4 `CGA` → `UGA`. Arg → **STOP**.
-**Nonsense.** The protein truncates after three residues. In a real multi-exon transcript, a
-premature stop this far upstream would also trigger nonsense-mediated decay, degrading the
-mRNA rather than producing a truncated protein — so the usual result is loss of function via
-absence of transcript, not a short protein.
+**(a)** `GCA → GCG` (both Ala): **Synonymous.** Often harmless, *but never assume automatically silent* — near an exon boundary it can destroy a splicing enhancer and cause whole-exon skipping ([Ch 06](../part-01-molecular-foundations/06-rna-processing.md)).
 
-**(d)** Deletion of position 8: everything downstream shifts by one.
+**(b)** `UUU → AUU` (Phe → Ile): **Missense** (chemically conservative — both hydrophobic — though severity still depends on 3D location in the protein).
 
-```
-new:   AUG GCA UUC GAG GUU CAU AA
-       Met Ala Phe Glu Val His ...
-```
+**(c)** `CGA → UGA` (Arg → STOP): **Nonsense.** In a multi-exon gene, if this stop sits >50–55 nt before the last exon junction, **NMD** destroys the mRNA (no protein); if it sits in the final exon, a truncated protein is made ([Ch 06](../part-01-molecular-foundations/06-rna-processing.md)).
 
-**Frameshift.** Codon 3 happens to remain Phe (UUU → UUC, both Phe), but every codon after it
-is different, and the original stop is no longer in frame. Frameshifts are typically severe:
-they destroy the entire downstream protein sequence and usually introduce a premature stop at
-some random downstream point.
-
-**(e)** Position 9, U→C: codon 3 `UUU` → `UUC`. Both encode **Phe**.
-**Synonymous** — and specifically a third-position change, which is where the genetic code is
-most degenerate.
-
-This is not a coincidence, and it is the interesting part. The code is arranged so that
-third-position changes are usually synonymous (wobble), and so that when a substitution *does*
-change the amino acid, the replacement tends to be chemically similar. The code has an
-**error-minimising** structure — it is far better at buffering mutation and mistranslation
-than a randomly assigned code would be. That property is almost certainly the product of
-selection on the code itself.
+**(d)** Deleting 1 base (not a multiple of 3): **Frameshift** (`AUG GCA UUC GAG GUU CAU AA…`). Every codon downstream is scrambled and typically hits an accidental stop within ~21 codons, usually causing complete loss of function.
 
 </details>
 
 ---
 
-## 9. Splicing ★
+## 9. Splicing and hidden disease mutations ★
 
-A gene has three exons. The intron 1 donor site is mutated from the canonical `GU` to `AU`.
+In a human 3-exon gene, a mutation breaks the `GU` 5′ splice donor at the start of Intron 2 (just after Exon 2).
 
-**(a)** What is the immediate molecular consequence?
-**(b)** Name three distinct outcomes that could follow.
-**(c)** Why might this variant be missed by a standard coding-region analysis?
+**(a)** What is the most likely outcome in a human cell — **intron retention** or **exon skipping** — and why?
+**(b)** Why do standard coding-only variant pipelines miss a huge fraction of splicing diseases?
 
 <details><summary>Solution</summary>
 
-**(a)** The spliceosome recognises the 5′ splice site largely through base pairing between U1
-snRNA and the donor consensus, of which the `GU` dinucleotide is the most strongly conserved
-element. Mutating it prevents normal recognition, so **intron 1 is not spliced at its correct
-donor site**.
+**(a)** **Exon 2 skipping** (Exon 1 joins straight to Exon 3). Because human exons are tiny (~120 bp) inside huge introns (~5 kb), the spliceosome recognises **across the exon** (**exon definition**). Breaking Exon 2's donor destroys half its recognition pair so Exon 2 gets skipped (intron retention is what happens in yeast, where introns are short).
 
-**(b)** Three genuinely different outcomes:
-
-1. **Intron retention.** The intron is left in the mature mRNA. Introns usually contain
-   in-frame stop codons, so this typically produces a premature termination codon and triggers
-   nonsense-mediated decay.
-2. **Exon skipping.** The spliceosome instead joins exon 1's upstream partner to exon 3,
-   removing exon 2 entirely. Whether this is tolerated depends on whether exon 2's length is a
-   multiple of three — if not, the downstream sequence frameshifts.
-3. **Cryptic splice site activation.** A nearby sequence that weakly resembles a donor site is
-   used instead, producing a transcript with a slightly shortened or lengthened exon, again
-   with frame consequences depending on the shift.
-
-Which occurs is often unpredictable from sequence alone, and more than one can occur in the
-same tissue, producing a mixture of transcripts.
-
-**(c)** Because the variant is **not in the coding sequence**. It sits at the exon–intron
-boundary, in what a naive coding-region annotation treats as intronic and therefore filters
-out. Analyses that consider only missense and nonsense changes within exons will discard it.
-
-This generalises: splice-disrupting variants — including deep-intronic ones creating new
-cryptic sites, and synonymous exonic ones destroying splicing enhancers — are a substantial
-and historically under-ascertained cause of Mendelian disease. It is one of the main reasons
-exome sequencing leaves cases undiagnosed that genome sequencing plus RNA analysis can solve
-([Ch 54](../part-11-human-and-statistical-genomics/54-rare-variants-and-mendelian-disease.md)).
+**(b)** Coding-only pipelines only flag protein-changing exon edits and canonical `GU`/`AG` borders, throwing away **synonymous variants** that destroy exonic enhancers (like *SMN2* in SMA) and **deep-intronic variants** that activate fake pseudoexons (like *CEP290*). Catching them requires splicing ML predictors (like **SpliceAI**) or RNA-seq ([Ch 06](../part-01-molecular-foundations/06-rna-processing.md)).
 
 </details>
 
 ---
 
-## 10. Packing arithmetic
+## 10. Packaging, repeats, and protein mechanism ★
 
-The human diploid genome is about 6.2 × 10⁹ bp. B-DNA rises 0.34 nm per base pair. A typical
-nucleus is about 6 μm across.
+Three rapid Bio-ML diagnostic checks tying together Chapters 03 and 08:
 
-**(a)** What is the total contour length of DNA in one diploid cell?
-**(b)** What linear compaction factor is required to fit it into the nucleus?
-**(c)** A nucleosome wraps 147 bp in about 1.7 turns, occupying roughly 11 nm of linear space
-where the naked DNA would span 50 nm. What compaction does the nucleosome alone achieve, and
-what does that tell you?
+**(a)** Why is DNA packaging NOT really a "the nucleus is too small by volume" problem — and what does ATAC-seq actually measure?
+**(b)** In short-read human genome sequencing, why do *Alu* repeats create `MAPQ = 0` reads while centromeric tandem satellites broke the human reference genome until long reads arrived?
+**(c)** You run AlphaFold on a patient's missense mutation in a multi-subunit protein and get back a high-confidence wild-type fold. Separately, you notice whole-gene deletions of this gene are harmless in healthy people, yet missense variants cause severe disease. What do both facts tell you?
 
 <details><summary>Solution</summary>
 
-**(a)** 6.2 × 10⁹ bp × 0.34 nm/bp = 2.108 × 10⁹ nm = **~2.1 metres**
+**(a)** DNA takes up only ~6% of nuclear volume; packaging exists to keep 2 metres of polymer **organized, untangled, and locally accessible** via nucleosomes, loop extrusion, and compartments. **ATAC-seq** measures the tiny ~1–3% of DNA that is **nucleosome-free and physically open** (active promoters and enhancers).
 
-Two metres of DNA in every nucleated cell in your body.
+**(b)** *Alu* is an **interspersed repeat** (>1 million near-identical ~300 bp copies scattered everywhere), so a 150 bp read aligns equally well to thousands of spots (`MAPQ = 0`). Centromeric satellites are megabase **tandem repeats** longer than any short read, so assembly graphs cannot tell how many copies belong there ([Ch 03](../part-01-molecular-foundations/03-genomes-chromosomes-chromatin.md)).
 
-**(b)** Comparing end-to-end length with nuclear diameter:
-
-2.1 × 10⁹ nm ÷ 6 × 10³ nm = **~350,000-fold linear compaction**
-
-But this comparison is the wrong one, and recognising why is the real content of the problem.
-DNA is not a rigid rod that must be shortened; it is a flexible polymer whose *unconstrained*
-size is set by random-coil statistics, not contour length. The genuine problem is not fitting
-2 m into 6 μm — it is imposing an **ordered, untangled, locally accessible** conformation on a
-polymer that would otherwise adopt a knotted random coil.
-
-**(c)** Nucleosome compaction = 50 nm ÷ 11 nm ≈ **4.5-fold** (commonly quoted as ~6-7 fold
-depending on how linker DNA is counted).
-
-What that tells you: the nucleosome achieves only a tiny fraction of the total compaction
-needed. Even the 30 nm fibre — whose existence *in vivo* is not established
-([Ch 03](../part-01-molecular-foundations/03-genomes-chromosomes-chromatin.md)) — reaches only
-~40-fold cumulative. The remaining several orders of magnitude come from loop extrusion,
-compartmentalisation and large-scale folding
-([Ch 50](../part-10-functional-genomics/50-3d-genome.md)), not from a tidy hierarchy of coils
-within coils.
-
-The textbook ladder of 10 nm → 30 nm → 300 nm loops → chromosome is a diagram, not a finding.
+**(c)** First, **AlphaFold cannot rule out a harmful missense variant** — it predicts native family folds and routinely snaps broken mutants back onto wild type (use it only for 3D location context!). Second, because deleting the whole gene is harmless while missense variants cause severe disease in a multi-subunit complex, the mechanism is almost certainly **dominant-negative poisoning** (or gain of function), *not* loss of function ([Ch 08](../part-01-molecular-foundations/08-proteins-and-gene-function.md)).
 
 </details>
 
@@ -495,13 +223,10 @@ The textbook ladder of 10 nm → 30 nm → 300 nm loops → chromosome is a diag
 
 ## Where you went wrong
 
-Track your errors by type — the patterns repeat far more than the content does.
-
 | Error pattern | What to re-read |
 |---|---|
-| Lost track of 5′/3′ or strand | [Ch 02](../part-01-molecular-foundations/02-dna-structure.md), and problem 1(d) |
-| Confused template with coding strand | [Ch 05](../part-01-molecular-foundations/05-transcription.md), problem 6 |
-| Treated synonymous as "no effect" | [Ch 07](../part-01-molecular-foundations/07-genetic-code-and-translation.md), problem 8(a) |
-| Forgot frameshift destroys everything downstream | Problem 8(d) |
-| Assumed one mechanism gives the final fidelity | [Ch 04](../part-01-molecular-foundations/04-dna-replication.md), problem 5 |
-| Compared contour length to nuclear diameter without questioning it | Problem 10(b) |
+| Lost track of `5′→3′` or reverse complement | [Ch 02](../part-01-molecular-foundations/02-dna-structure.md), Problem 1 |
+| Confused template with coding strand | [Ch 05](../part-01-molecular-foundations/05-transcription.md), Problem 6 |
+| Treated synonymous as automatically harmless | [Ch 06](../part-01-molecular-foundations/06-rna-processing.md) & [Ch 07](../part-01-molecular-foundations/07-genetic-code-and-translation.md), Problems 8–9 |
+| Forgot frameshift scrambles everything downstream | [Ch 07](../part-01-molecular-foundations/07-genetic-code-and-translation.md), Problem 8 |
+| Assumed AlphaFold scores missense pathogenicity or LoF is always the mechanism | [Ch 08](../part-01-molecular-foundations/08-proteins-and-gene-function.md), Problem 10 |

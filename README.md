@@ -1,21 +1,22 @@
-# Genetics & Genomics: zero to third-year
+# Genetics & Genomics: Biology for Bio-ML
 
-A self-contained curriculum that takes you from **no biology at all** to a full third-year
-undergraduate grounding in **classical, molecular and evolutionary genetics** — transmission
-and mapping, the molecular machinery, bacterial and phage genetics, developmental genetics,
-mutation and recombination, population and quantitative theory — with **human and
-computational genomics built on top of it**.
+A self-contained biology and genomics curriculum built for **functional competency on the biology side of Bio-ML** — taking you from **no biology at all** to fluent conceptual command of molecular genetics, inheritance, gene regulation, evolution, functional genomics, and clinical interpretation, paired with the companion *Biological Machine Learning* course (`../learn-bio-ml`).
 
 62 chapters, 17 problem sets with worked solutions, 13 hands-on computational labs, question
 banks for spaced repetition — and an optional five-chapter specialisation track
 ([Part D](part-D-sca12/)) that takes one rare disease, SCA12, all the way from neuron to clinic.
 
-**What it is not is a laboratory course.** All 13 labs are computational — real public data,
-real tools, run on your own machine — and there is no bench work anywhere in it. For a reader
-who already programs, that is the right trade and the labs teach a genuine skill. But a
-conventional genetics degree weights wet-lab practical work heavily, and this does not
-replace it: you will finish able to reason about a cloning strategy, a complementation test
-or a knockout mouse — and without ever having held a pipette.
+**What it is aimed at — and what it skips.** You are learning biology to think clearly about
+biological data, assays, failure modes, and models — not to pass a wet-lab biochemistry exam.
+The early foundations (**Parts 0–1, Ch 00–08**) are deliberately direct, concise, and conceptual:
+chemistry, thermodynamics, and enzyme-subunit details that computers and libraries abstract away
+are tucked into optional collapsible **Under the hood** boxes rather than blocking your path.
+Later chapters introduce statistical and algorithmic machinery only where it is genuinely needed
+to interpret real genomic outputs and avoid subtle modelling bugs.
+
+All 13 labs are computational — real public data, real tools, run on your own machine — with no
+wet-lab bench work. You will finish able to read papers, design and audit Bio-ML pipelines, and
+reason cleanly about biological mechanisms without ever having held a pipette.
 
 ## Who this is written for
 
@@ -58,9 +59,9 @@ sense either way.
 
 What it does **not** assume: any chemistry beyond "atoms form bonds", any cell biology, any
 prior genetics. [Chapter 01](part-00-orientation/01-chemistry-and-cell-primer.md) builds the
-chemical and cellular vocabulary you need — bonding and water, the four macromolecules, the cell,
-and the small amount of thermodynamics that binding, melting and enzyme catalysis all rest on —
-and deliberately stops there.
+small set of chemical and cellular intuitions you need — bonding and water, the four
+macromolecules, cell layout, stochastic binding, and what ATP and enzymes do — and deliberately
+stops there, tucking equations into optional **Under the hood** boxes.
 
 ## How to work through it
 
@@ -75,9 +76,9 @@ Then go in order. The parts genuinely build: you cannot understand linkage mappi
 
 Each chapter follows the same shape, so you can navigate one you haven't read:
 
-- **What you'll be able to do** — concrete, testable objectives
+- **What you'll be able to do** — concrete, functional objectives
 - **The core idea** — the intuition, in plain language, before any detail
-- **The body** — the actual mechanism or mathematics, derived rather than asserted
+- **The body** — the core concepts clearly explained (with optional collapsible **Under the hood** boxes in early chapters for deeper chemistry or math)
 - **Common misconceptions** — what people believe that is wrong, and why
 - **Worked example**
 - **Connections** — what this depends on and what depends on it
@@ -85,14 +86,14 @@ Each chapter follows the same shape, so you can navigate one you haven't read:
 
 The **misconceptions** sections are not padding. Genetics is unusually rich in confident
 wrong beliefs — that dominant means common, that heritability tells you something about an
-individual, that a GWAS hit is a cause. Knowing why those are wrong is a large part of what
-separates third-year understanding from first-year.
+individual, that a GWAS hit is a cause, or that AlphaFold scores missense mutations. Knowing
+why those are wrong is what makes you genuinely effective in Bio-ML.
 
 ### The three kinds of practice
 
 | | What it is | When to use it |
 |---|---|---|
-| [`problem-sets/`](problem-sets/) | 17 sets, worked solutions folded in `<details>` | After finishing a part. Attempt before revealing — genetics is learned by calculating, not by reading. [`ps-17`](problem-sets/ps-17-repeat-disorders-and-sca12.md) closes the D-track after D5 |
+| [`problem-sets/`](problem-sets/) | 17 sets, worked solutions folded in `<details>` | After finishing a part. Think through each prompt before revealing — testing your mental model beats passive reading. [`ps-17`](problem-sets/ps-17-repeat-disorders-and-sca12.md) closes the D-track after D5 |
 | [`labs/`](labs/) | 13 computational labs on real public data, CLI + Python | Each after the chapter it names in its own `Before this:` header — most sit in Part 9, but [`lab-07`](labs/lab-07-population-genetics.md) follows Ch 29, [`lab-10`](labs/lab-10-phylogenetics.md) follows Ch 34, and the D-track adds [`lab-11`](labs/lab-11-repeat-genotyping.md) after D3 and [`lab-12`](labs/lab-12-expression-and-isoforms.md) after D4. Start with [`lab-00`](labs/lab-00-setup.md) to build the environment |
 | [`question-banks/`](question-banks/) | Rapid recall Q&A per part, including [`qb-part-D`](question-banks/qb-part-D.md) for the D-track | Ongoing. Convert to Anki with [`reference/to_anki.py`](reference/to_anki.py) |
 
